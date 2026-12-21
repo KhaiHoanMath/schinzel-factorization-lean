@@ -7,6 +7,12 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.theoremA_one
 #print axioms Schinzel.theoremA_onLine
 #print axioms Schinzel.theoremA_of_inputs
+#print axioms Schinzel.commonZeros_plane
+#print axioms Schinzel.binomial_power_criterion
+#print axioms Schinzel.irreducible_expand_iff_tests
+#print axioms Schinzel.finite_power_test
+#print axioms Schinzel.theoremA_of_covers
+#print axioms Schinzel.theoremA_plane_of_inputs
 #print axioms Schinzel.Witt.no_six_variable_transfer
 #print axioms Schinzel.Witt.Places.asymmetric_of_approximation
 #print axioms Schinzel.Witt.no_witt_chain₂

@@ -1,5 +1,7 @@
 # Schinzel’s factorization conjecture
 
+[![Lean verification](https://github.com/KhaiHoanMath/schinzel-factorization-lean/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/KhaiHoanMath/schinzel-factorization-lean/actions/workflows/lean.yml)
+
 **Khai-Hoan Nguyen-Dang** · Morningside Center of Mathematics, Chinese Academy of Sciences
 
 [Manuscript (PDF)](paper/Schinzel-Theorem-A.pdf) · [LaTeX source](paper/Schinzel-Theorem-A.tex) · [Lean library](Schinzel.lean) · [Axiom audit](Audit.lean)
@@ -44,7 +46,7 @@ In [TheoremA.lean](Schinzel/TheoremA.lean), `fullRank_reduction` proves the pres
 | Input | What remains to prove in general |
 | --- | --- |
 | `ComponentDescription F` | Construct normalized geometric factors on a common power cover and identify the two ground-field factor maps by deck orbits and conjugation. |
-| `CommonZeros K n` | Show that distinct irreducibles have only torsion common zeros on lines outside finitely many exceptional hyperplanes. |
+| `CommonZeros K n` | In dimensions at least three, exclude common nontorsion zeros of nonassociate irreducibles outside finitely many exceptional hyperplanes. |
 | `LineTheorem K n` | Prove irreducibility after removing torsion on sufficiently general lines along which the equation stays irreducible on every compatible isogeny. |
 
 [Smith.lean](Schinzel/Smith.lean) and [SmithBasis.lean](Schinzel/SmithBasis.lean) derive the exponent bound from the power-cover data. For a diagonalization with positive entries $a_i$, the modulus is
@@ -54,6 +56,18 @@ $$e=\gcd_{i<j}\operatorname{lcm}(a_i,a_j).$$
 Lean proves that this value is independent of the diagonalization and equals $d_2$ in divisibility order. The proof of `countComparison_of_components` passes from equality of deck orbits to a comparison of factor counts over the ground field.
 
 [Reduced.lean](Schinzel/Reduced.lean) proves squarefreeness under nonsingular pullback in characteristic zero. [FullRank.lean](Schinzel/FullRank.lean) proves that nonunit divisors inherit full affine rank. [FactorCount.lean](Schinzel/FactorCount.lean) proves stability along the chosen line. [Lattice.lean](Schinzel/Lattice.lean) and [Specialization.lean](Schinzel/Specialization.lean) make the choice of isogenies finite and combine the exceptional sets for the individual factors.
+
+### The plane case
+
+The common-zero assertion in dimension two is unconditional over any field. [TowerLocalization.lean](Schinzel/TowerLocalization.lean) and [PlaneElimination.lean](Schinzel/PlaneElimination.lean) produce a Laurent Bézout identity with a nonzero one-variable eliminant. Interchanging the coordinates gives a second such identity. For each pair of roots of the two eliminants, all directions realizing this pair at a point of infinite order are proportional. [PlaneRelations.lean](Schinzel/PlaneRelations.lean) and [Plane.lean](Schinzel/Plane.lean) turn this into a finite exceptional set. Accordingly, `theoremA_plane_of_inputs` requires only the component description and the stable-line assertion.
+
+### From estimates on covers to factorization
+
+[FromCovers.lean](Schinzel/FromCovers.lean) gives a second route, `theoremA_of_covers`. This theorem replaces the line assertion with explicit sufficient estimates.
+
+1. [CoverCriterion.lean](Schinzel/CoverCriterion.lean) shows that the cover estimates force every irreducible factor to have more than half the total degree. This rules out both distinct factors and repeated factors.
+2. [Capelli.lean](Schinzel/Capelli.lean), [Binomial.lean](Schinzel/Binomial.lean) and [PowerTest.lean](Schinzel/PowerTest.lean) prove the prime and quartic tests for the substitution $T\mapsto T^g$. The proof includes the exceptional case $-4z^4$.
+3. [SmallPowers.lean](Schinzel/SmallPowers.lean) proves that a fixed irreducible nontorsion equation with nonzero constant term admits a finite cutoff for these tests. For an equation varying with the direction, the key missing estimate is a cutoff within the available range of covers. [CorePower.lean](Schinzel/CorePower.lean) proves that removing torsion commutes, up to a unit, with every nonzero signed power substitution.
 
 ## Arithmetic and analytic parts of the proof
 
