@@ -89,6 +89,44 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.trace_test
 #print axioms Schinzel.theoremA_plane_iff_trace
 
+#print axioms Schinzel.outside_fixed_root
+#print axioms Schinzel.outside_core_avoids
+#print axioms Schinzel.sparse_roots_finite
+#print axioms Schinzel.outside_factor_degree
+
+#print axioms Schinzel.geometric_orbit
+#print axioms Schinzel.geometric_line_descent
+#print axioms Schinzel.theoremA_iff_geometric_primitive
+#print axioms Schinzel.theoremA_iff_absolutely_stable
+#print axioms Schinzel.saturate_support
+#print axioms Schinzel.SaturatedSupport.content_dvd
+#print axioms Schinzel.theoremA_iff_saturated_lines
+#print axioms Schinzel.theoremA_iff_no_growing_splits
+#print axioms Schinzel.theoremA_iff_galois
+#print axioms Schinzel.theoremA_iff_galois_growing
+
+#print axioms Schinzel.irreducible_rationalNorm
+#print axioms Schinzel.irreducible_core_of_rationalNorm
+#print axioms Schinzel.theoremA_of_simple_norm
+#print axioms Schinzel.theoremA_of_ratios
+#print axioms Schinzel.irreducible_map_iff_intersection
+#print axioms Schinzel.outside_intersection
+#print axioms Schinzel.avoidsNewConstants_of_theoremA
+#print axioms Schinzel.AvoidsNewConstants.extend
+#print axioms Schinzel.theoremA_iff_rational_and_constants
+#print axioms Schinzel.deck_ratios_field
+#print axioms Schinzel.core_spec_deck_iff
+#print axioms Schinzel.cyclotomic_transfer
+#print axioms Schinzel.cyclotomic_primitive
+
+#print axioms Schinzel.MonomialAt.no_reciprocal
+#print axioms Schinzel.MonomialAt.irreducible
+#print axioms Schinzel.MonomialAt.stableAlong
+#print axioms Schinzel.MonomialAt.generic
+#print axioms Schinzel.theoremA_of_single_prime
+#print axioms Schinzel.theoremA_of_single_prime_norm
+#print axioms Schinzel.theoremA_primeFamily
+
 open Lean in
 run_cmd do
   let env ← getEnv

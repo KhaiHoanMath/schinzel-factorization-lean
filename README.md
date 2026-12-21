@@ -6,7 +6,7 @@
 
 [Manuscript (PDF)](paper/Schinzel-Theorem-A.pdf) · [LaTeX source](paper/Schinzel-Theorem-A.tex) · [Lean library](Schinzel.lean) · [Axiom audit](Audit.lean)
 
-**Status.** The unrestricted proof is incomplete. Lean proves the uniform prime bound in every rank at least two over every number field. Theorem A is now equivalent to irreducibility on generic **primitive stable lines**. The latter is the remaining general problem. The [plane results](#the-plane-case) include nonreciprocal equations over totally real fields, conjugate-nonreciprocal equations over CM fields and a norm criterion over arbitrary number fields. The [proof of the prime bound](#the-uniform-prime-bound) uses a Frobenius congruence and a field norm.
+**Status.** The unrestricted proof of Theorem A is incomplete. Lean proves that [every nontorsion factor has growing degree](#what-a-counterexample-would-require) and establishes a [single-prime criterion](#one-prime-for-the-whole-equation) that includes reciprocal examples in every rank. The universal problem reduces to [geometrically stable lines over Galois fields](Schinzel/GaloisLines.lean). A second equivalence separates [the rational theorem and the extension of constants](#extending-the-field-of-constants). The [plane results](#the-plane-case) and [uniform prime bound](#the-uniform-prime-bound) are independent of these new reductions.
 
 ## The question
 
@@ -35,6 +35,21 @@ In [Specialization.lean](Schinzel/Specialization.lean), `Induces F a U b l` uses
 Suppose $F$ has integral coefficients and full affine rank $n\ge 2$. For each vertex $v$ of its Newton polytope, suppose there is a prime $p_v$ which does not divide the coefficient at $v$, divides every other coefficient, and divides each other vertex coefficient to order exactly one. For example, $15+10X+6Y$ satisfies these conditions with the primes $2,3,5$.
 
 [EisensteinRule.lean](Schinzel/EisensteinRule.lean) proves `theoremA_of_vertex_eisenstein` over $\mathbb Q$, including irreducibility of $F$ and the finite rule for **every** positive modulus. Indeed, on a line with distinct exponents, the extreme terms come from vertices. After a monomial shift, the prime attached to the leading term gives Eisenstein's criterion. [GenericIrreducibility.lean](Schinzel/GenericIrreducibility.lean) explains why this also controls every nonsingular pullback.
+
+### One prime for the whole equation
+
+Let $F$ be an integral Laurent polynomial of full affine rank $n\ge 2$. Suppose reduction modulo one prime $p$ leaves exactly one term, and $p^2$ divides no vertex coefficient. The surviving term may lie in the interior of the Newton polytope.
+
+[SinglePrime.lean](Schinzel/SinglePrime.lean) proves **irreducibility of the entire generic specialization over $\mathbb Q$**, before any cyclotomic factors are removed. In particular, `theoremA_of_single_prime` gives irreducibility of $F$, both assertions of Theorem A and the finite rule for every positive modulus. Neither irreducibility nor stability is assumed.
+
+* In a proper factorization, scale the two factors separately to be integral and nonzero modulo $p$. Each reduction is a Laurent unit. [IndependentSupports.lean](Schinzel/IndependentSupports.lean) and [PositivePair.lean](Schinzel/PositivePair.lean) give a direction in which the unique leading terms of both factors differ from their surviving terms. Their product gives a vertex coefficient divisible by $p^2$. [SurvivingTerms.lean](Schinzel/SurvivingTerms.lean) justifies the comparison after rescaling. This argument also works on every nonsingular pullback.
+* A proper splitting on a generic line would now have a reciprocal factor by partial reversal. In an integral factorization the two ends of that factor agree up to sign. Since it has positive degree and reduces to a monomial, both ends are divisible by $p$. Neither end of the complementary factor can be divisible by $p$, so it must be constant. See [MonomialRule.lean](Schinzel/MonomialRule.lean) and [MonomialReduction.lean](Schinzel/MonomialReduction.lean).
+
+For example, [PrimeFamily.lean](Schinzel/PrimeFamily.lean) covers $1+p\sum_{v\in S\setminus\{0\}} X^v$ whenever $S$ contains zero and the coordinate vectors. Taking $S=\{0,\pm e_1,\ldots,\pm e_n\}$ gives the reciprocal family
+
+$$1+p\sum_{i=1}^n(T^{a_i}+T^{-a_i}).$$
+
+[SinglePrimeNorm.lean](Schinzel/SinglePrimeNorm.lean) gives the same conclusions over a number field when the rational norm satisfies the single-prime criterion up to a Laurent unit.
 
 ## Higher rank
 
@@ -105,6 +120,37 @@ Here is the argument over a totally real field. If $F_a=AB$, replace $B$ by its 
 4. Put $k=[K:\mathbb Q]$. The characteristic polynomials over $\mathbb Q$ of $z$ and $z^p$ acting on $L$ agree modulo $p$. The second is a power of the absolute minimal polynomial of $\alpha$, with exponent $[L:\mathbb Q(\alpha)]\le k$. Thus $Q(z)^k/p$ is integral by [FrobeniusPower.lean](Schinzel/FrobeniusPower.lean). Taking its absolute norm in [SparseNorm.lean](Schinzel/SparseNorm.lean) gives $p\le (B\,B^C)^k$.
 
 This proof applies also at ramified primes. It uses no conjectural lower bound for Mahler measure. The separate argument in [AbsoluteReciprocal.lean](Schinzel/AbsoluteReciprocal.lean) records the restrictions on a power root furnished by the nonreciprocal Mahler gap.
+
+### What a counterexample would require
+
+[DegreeEscape.lean](Schinzel/DegreeEscape.lean) proves `outside_factor_degree` over **every number field**. Fix a full-rank irreducible $J$ in dimension at least two and any $D$. Outside finitely many proper rational hyperplanes every irreducible factor of $J_a^\circ$, represented with nonzero constant term, has degree greater than $D$. This holds without stability or primitivity.
+
+The proof combines two finiteness arguments. [SparseRoots.lean](Schinzel/SparseRoots.lean) uses the rational norm to bound the conjugates and clear the denominators of roots of bounded degree. [FixedRoot.lean](Schinzel/FixedRoot.lean) excludes any one nontorsion root. At a place where its absolute value exceeds one, a vanishing sum breaks up into clusters. Short projected differences need not disappear. [ParallelGaps.lean](Schinzel/ParallelGaps.lean) shows that they all lie in one cyclic subgroup outside finitely many hyperplanes. Vanishing on its cosets would give a binomial divisor of a full-rank absolute component.
+
+[GaloisLines.lean](Schinzel/GaloisLines.lean) proves `theoremA_iff_galois_growing`. Theorem A over all number fields in ambient dimension $n$ is equivalent to the **nonexistence** of the following data.
+
+* Fix a finite Galois extension $K/\mathbb Q$, a rank $2\le r\le n$ and an absolutely irreducible $Q$ over $K$ whose exponent differences generate $\mathbb Z^r$.
+* Fix $m$ equal to one, a prime or four. For every $D$ there is a direction $a$ with no nonzero integral relation of sup norm at most $D$, with coordinate gcd $m$, and with every relevant pullback irreducible **over the algebraic closure**.
+* In that direction the ordinary representative $f$ of $Q_a^\circ$ with nonzero constant term has an irreducible divisor $q$ over $K$ with $D<\deg q$ and $2\deg q\le\deg f$.
+
+Thus both sides of a split must grow. The quantifier order matters. The field, equation and content stay fixed as $D$ increases. [GrowingFactors.lean](Schinzel/GrowingFactors.lean) contains the precise predicate `GrowingSplits`.
+
+Here are the two changes of equation in this reduction.
+
+1. [GeometricLines.lean](Schinzel/GeometricLines.lean) descends irreducibility of the specialized core from one absolute component over its coefficient field. A proper split over the original field would force the whole component core to divide the specialization of its complementary product. The separation lemma excludes this generically. [AbsoluteStability.lean](Schinzel/AbsoluteStability.lean) then chooses a pullback using the geometric Smith modulus. Arithmetic stability keeps this pullback irreducible over the current field. Each absolute component is now geometrically stable along the lifted direction. One can pass to a normal closure without losing that property.
+2. [SaturatedLines.lean](Schinzel/SaturatedLines.lean) writes the equation, up to a Laurent unit, as a pullback from a basis of the full difference lattice. The transformed direction may cease to be primitive. [SupportExponent.lean](Schinzel/SupportExponent.lean) bounds its content by the exponent of the quotient by that lattice. The prime and quartic tests then give the three possible forms of $m$.
+
+### Extending the field of constants
+
+[ConstantCriterion.lean](Schinzel/ConstantCriterion.lean) proves `theoremA_iff_rational_and_constants`. For fixed ambient dimension $n$, the universal number-field theorem is equivalent to the conjunction of the rational theorem in dimension $n$ and the following assertion in ranks $2$ through $n$.
+
+Take $Q$ absolutely irreducible with saturated support over the field $K$ generated by its coefficient ratios. Fix $m$ as above and one $y\in\overline K\setminus K$. On generic geometrically stable lines of content $m$, every nontorsion root $x$ of $Q_a$ satisfies $y\notin K(x)$. The exceptional hyperplanes may depend on $y$. This assertion is `AvoidsNewConstants` in [NewConstants.lean](Schinzel/NewConstants.lean).
+
+[NormTransfer.lean](Schinzel/NormTransfer.lean) uses the rational line theorem when the equation occurs simply in its absolute norm. Absolute irreducibility and generation by coefficient ratios suffice. To enlarge $K$ to a finite Galois extension $L$, irreducibility of a given core over $K$ persists precisely when $K(x)\cap L=K$. [RootIntersection.lean](Schinzel/RootIntersection.lean) proves this criterion. [FiniteConstants.lean](Schinzel/FiniteConstants.lean) reduces the intersection test to finitely many individual elements by choosing one element outside $K$ in every nontrivial intermediate field.
+
+For saturated rational equations on primitive lines, [CyclotomicTransfer.lean](Schinzel/CyclotomicTransfer.lean) needs only the rational theorem to pass to a field generated by a root of unity $\zeta$. The translation $X_i\mapsto\zeta^{a_i}X_i$ gives only finitely many equations. Their coefficient ratios generate the required field, and the specialization changes by $T\mapsto\zeta T$. More generally it suffices that the projected differences have gcd coprime to the order of $\zeta$.
+
+The rational theorem and the general assertion about new constants remain unproved here.
 
 ### What remains on primitive lines
 
