@@ -4,6 +4,11 @@ import Lean.Util.CollectAxioms
 /-! Check the transitive axiom dependencies exported by every project module. -/
 
 #print axioms Schinzel.finite_rule_one
+#print axioms Schinzel.theoremA_one
+#print axioms Schinzel.theoremA_onLine
+#print axioms Schinzel.theoremA_of_inputs
+#print axioms Schinzel.Witt.no_six_variable_transfer
+#print axioms Schinzel.Witt.Places.asymmetric_of_approximation
 #print axioms Schinzel.Witt.no_witt_chain₂
 #print axioms Schinzel.Witt.asymmetric_height
 #print axioms Schinzel.Grid.degree_via_covers

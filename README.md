@@ -4,7 +4,7 @@
 
 [Manuscript (PDF)](paper/Schinzel-Theorem-A.pdf) · [LaTeX source](paper/Schinzel-Theorem-A.tex) · [Lean library](Schinzel.lean) · [Axiom audit](Audit.lean)
 
-This is a **partial formalization** of the manuscript in Lean 4. The one-variable case of Theorem A is proved over every number field. In higher rank the final factorization argument has explicit hypotheses that remain to be discharged.
+This is a **partial formalization** of the manuscript in Lean 4. Theorem A is proved over every number field for equations whose support lies on an affine lattice line, in any number of variables. In higher rank the final factorization argument has explicit hypotheses that remain to be discharged.
 
 ## The question
 
@@ -16,13 +16,28 @@ In [Specialization.lean](Schinzel/Specialization.lean), `Induces F a U b l` uses
 * `FiniteRule F e` also requires the image lattice of the selected matrix to be $\mathbb Z a+e\mathbb Z^n$.
 * [TorsionZeros.lean](Schinzel/TorsionZeros.lean) characterizes $P^\circ$ through its geometric zeros, including multiplicities. [TestLine.lean](Schinzel/TestLine.lean) constructs admissible directions in prescribed residue classes.
 
-## One variable
+## Unconditional case in any dimension
+
+[AffineLine.lean](Schinzel/AffineLine.lean) proves `Schinzel.theoremA_onLine` when the exponents are of the form $o+md$ for fixed integral vectors $o,d$ and integers $m$. Both positive and negative exponents are allowed. For example, an equation in the single character $X^3Y^{-5}Z^2$ falls within this case, provided it is irreducible and nontorsion.
+
+[RankDrop.lean](Schinzel/RankDrop.lean) completes the kernel of an integral weight to a unimodular basis. After translating the support, one coordinate disappears. [Extend.lean](Schinzel/Extend.lean) and [Descent.lean](Schinzel/Descent.lean) carry the finite rule back through the unused variable and the change of coordinates. Iterating gives the result from the following one-variable argument.
+
+### One variable
 
 [OneVariable.lean](Schinzel/OneVariable.lean) proves `Schinzel.finite_rule_one` for every irreducible nontorsion Laurent polynomial in one variable over a number field. It covers every nonzero integer exponent, including negative ones.
 
 [RankOne.lean](Schinzel/RankOne.lean) uses a field norm and Northcott finiteness to bound the number of irreducible factors of power substitutions. At a level maximizing this number, no further substitution can split a factor. Descent through a greatest common divisor produces a finite list. [RankOneLaurent.lean](Schinzel/RankOneLaurent.lean) passes to Laurent polynomials and proves the signed version.
 
 ## Higher rank
+
+[Descent.lean](Schinzel/Descent.lean) defines `Schinzel.TheoremA K n`, including both assertions of the manuscript. The main conditional theorem is
+
+```lean
+theorem theoremA_of_inputs [NumberField K]
+    (H : ∀ r : ℕ, 2 ≤ r → r ≤ n → Inputs K r) : TheoremA K n
+```
+
+Here `K` is a field and `n` is the number of variables. The proof reduces the general case to full affine rank. The three fields of `Inputs` record precisely the remaining assumptions of this reduction.
 
 In [TheoremA.lean](Schinzel/TheoremA.lean), `fullRank_reduction` proves the prescribed-lattice conclusion for an irreducible full-rank equation in dimension $n\ge 2$ from three hypotheses.
 
@@ -42,7 +57,7 @@ Lean proves that this value is independent of the diagonalization and equals $d_
 
 ## Arithmetic and analytic parts of the proof
 
-* **Section 2.** [WittCoordinates.lean](Schinzel/WittCoordinates.lean) proves the two-step obstruction for actual length-two Witt vectors. [WittNonzero.lean](Schinzel/WittNonzero.lean) uses a determinant of successive derivatives for the elimination step. [WittLocal.lean](Schinzel/WittLocal.lean) and [WittHeight.lean](Schinzel/WittHeight.lean) give local estimates and the numerical height deduction. The arithmetic construction of the witnesses in `Transfer` is open here. The manuscript cites [the Witt-vanishing development at its specified revision](https://github.com/lsernau/abc-lean/tree/6b1a33c1a32933e35fb9584b09ac00f74f4eea16/src/New/WittVanishing). This project does not import that development.
+* **Section 2.** [WittCoordinates.lean](Schinzel/WittCoordinates.lean) proves the two-step obstruction for actual length-two Witt vectors. [WittNonzero.lean](Schinzel/WittNonzero.lean) uses a determinant of successive derivatives for the elimination step. [WittLocal.lean](Schinzel/WittLocal.lean) and [WittHeight.lean](Schinzel/WittHeight.lean) give local estimates and the numerical height deduction. [WittTransfer.lean](Schinzel/WittTransfer.lean) connects the six coordinates of the Witt point to the obstruction. [WittApproximation.lean](Schinzel/WittApproximation.lean) derives the asymmetric bound with exponent $32^{18}$ for the weighted data in [WittPlaces.lean](Schinzel/WittPlaces.lean). Instantiating the places of a number field, constructing the auxiliary number with the stated approximation properties and deriving the vanishing input remain open here. The manuscript cites [the Witt-vanishing development at its specified revision](https://github.com/lsernau/abc-lean/tree/6b1a33c1a32933e35fb9584b09ac00f74f4eea16/src/New/WittVanishing). This project does not import that development.
 * **Section 4.** [Grid.lean](Schinzel/Grid.lean), [GridHarmonic.lean](Schinzel/GridHarmonic.lean), [GridEnergy.lean](Schinzel/GridEnergy.lean) and [GridCover.lean](Schinzel/GridCover.lean) prove weighted Parseval, harmonic estimates, logarithmic energy identities and the deduction of the degree bound from cover estimates. Constructing the completed sheets, proving the discriminant comparison and deriving the sampling and convolution estimates remain open.
 * **Sections 3, 5–7.** The ramification estimates, effective toric Bertini argument, geometric choice of a plane section and higher-rank line induction are not yet formalized. The verified estimates above are separate results. They do not supply all three hypotheses of `fullRank_reduction`.
 

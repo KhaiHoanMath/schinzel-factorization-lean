@@ -1,7 +1,7 @@
 module
 
 public import Schinzel.WittLocal
-public import Schinzel.WittCoordinates
+public import Schinzel.WittTransfer
 
 @[expose] public section
 
@@ -34,7 +34,7 @@ structure Witness (R p : ℕ) [Fact p.Prime] where
   [ordered : LinearOrderedCommGroupWithZero Γ]
   u : (TruncatedWittVector p 2 S)ˣ
   x : TruncatedWittVector p 2 S
-  chain : TwoSteps k Γ p (budget R p) (coords₂ x) (wittCharts₂ R u x)
+  chain : SixVariableTransfer k Γ R u x
 
 /-- Specialized arithmetic input, for two chart families. The second
 family has empty lists and multipliers 1 and x, hence mean h. -/
@@ -51,7 +51,7 @@ theorem Transfer.strict {R : ℕ} {base h hu q H : ℝ} (ht : Transfer R base h 
   by_contra! hq
   obtain ⟨p, hp, hbig, ⟨w⟩⟩ := ht H hb hh hu' hl hq ((2 * R^2 + 1) * R^2)
   rcases w with @⟨k, _, _, S, _, _, _, Γ, _, u, x, T⟩
-  exact no_witt_chain₂ k Γ hR hbig u x ⟨T⟩
+  exact no_six_variable_transfer hR hbig T
 
 /-- The three height regimes. The coefficient 40+2C is explicit. -/
 theorem height_bound {R A : ℕ} {h hu q E ρ C ℒ δ : ℝ}
