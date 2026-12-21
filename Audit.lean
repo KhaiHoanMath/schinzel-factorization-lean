@@ -127,6 +127,33 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.theoremA_of_single_prime_norm
 #print axioms Schinzel.theoremA_primeFamily
 
+#print axioms Schinzel.dobrowolski
+#print axioms Schinzel.dobrowolski_height
+#print axioms Schinzel.relation_degree_core
+#print axioms Schinzel.log_common_degree
+#print axioms Schinzel.power_common
+#print axioms Schinzel.power_common_zeros
+#print axioms Schinzel.log_coprime
+#print axioms Schinzel.power_flip_lines
+#print axioms Schinzel.log_relations
+#print axioms Schinzel.power_simple
+#print axioms Schinzel.log_finite_rule
+#print axioms Schinzel.theoremA_log_nonreciprocal
+#print axioms Schinzel.theoremA_log_cm_nonreciprocal
+#print axioms Schinzel.theoremA_log_normDisjoint
+
+#print axioms Schinzel.curve_cut_sharp
+#print axioms Schinzel.commonZeros_three
+#print axioms Schinzel.theoremA_three_nonreciprocal
+#print axioms Schinzel.theoremA_three_cm_nonreciprocal
+#print axioms Schinzel.theoremA_three_normDisjoint
+#print axioms Schinzel.theoremA_three_iff_primitive_reciprocal
+#print axioms Schinzel.theoremA_three_cm_iff_primitive_reciprocal
+#print axioms Schinzel.theoremA_three_iff_primitive_norm
+#print axioms Schinzel.outside_root_estimates
+#print axioms Schinzel.outside_support_rigidity
+#print axioms Schinzel.outside_squarefree_core_le_three
+
 open Lean in
 run_cmd do
   let env ← getEnv

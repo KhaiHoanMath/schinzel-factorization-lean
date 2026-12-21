@@ -6,7 +6,7 @@
 
 [Manuscript (PDF)](paper/Schinzel-Theorem-A.pdf) · [LaTeX source](paper/Schinzel-Theorem-A.tex) · [Lean library](Schinzel.lean) · [Axiom audit](Audit.lean)
 
-**Status.** The unrestricted proof of Theorem A is incomplete. Lean proves that [every nontorsion factor has growing degree](#what-a-counterexample-would-require) and establishes a [single-prime criterion](#one-prime-for-the-whole-equation) that includes reciprocal examples in every rank. The universal problem reduces to [geometrically stable lines over Galois fields](Schinzel/GaloisLines.lean). A second equivalence separates [the rational theorem and the extension of constants](#extending-the-field-of-constants). The [plane results](#the-plane-case) and [uniform prime bound](#the-uniform-prime-bound) are independent of these new reductions.
+**Status.** The unrestricted proof of Theorem A remains incomplete. Lean proves the [common-zero theorem in three variables](#three-variables-and-the-common-zero-theorem) over every number field. This gives Theorem A for nonreciprocal equations over totally real fields through dimension three, with companion results for CM fields and for the rational norm. In higher ranks these factorization results hold [with a size bound on the direction](#factorization-in-every-rank-with-a-size-bound). The [reciprocal case on primitive stable lines](#what-remains-on-primitive-lines) is still open in this formalization, even in the plane.
 
 ## The question
 
@@ -92,7 +92,7 @@ Let $J$ be irreducible of full affine rank at least two and $J\nmid R$. [Separat
 3. If $J_a^\circ$ divided $R_a$, then every zero of $J_a$ on the torus would lie on $(HR)_a$. [SparseRadical.lean](Schinzel/SparseRadical.lean) bounds multiplicities by the number of terms minus one. Thus $J_a$ would divide the specialization of a fixed power of $HR$, contradicting the dimension bound and the lower bound on the width of $J_a$.
 4. [CoreWidth.lean](Schinzel/CoreWidth.lean) also gives a quantitative bound for the degree lost to torsion. For large $N$ and `NoShortRelation N a`, this loss is at most $C_J\lVert a\rVert_\infty/N$.
 
-This argument only needs to exclude divisibility by an entire nontorsion part. The stronger common-zero assertion in higher dimensions is still open in this formalization and occurs elsewhere in the manuscript.
+This argument only needs to exclude divisibility by an entire nontorsion part. The stronger common-zero assertion is proved below through dimension three and in a restricted range in every dimension.
 
 ### The plane case
 
@@ -109,6 +109,46 @@ Write $F^\vee(X)=F(X^{-1})$ and let $N(F)$ be the product of the coefficient con
 [NormInvolution.lean](Schinzel/NormInvolution.lean) supplies a test for the last row. Suppose $F$ is absolutely irreducible of full rank, its coefficient ratios generate $K$, and no field automorphism $\sigma$ with $\sigma^2=1$ makes $F$ associated to $\sigma(F)^\vee$. Then Theorem A holds for $F$. The identity is included in the test. Absence of a centre of symmetry of the support suffices in place of the automorphism test by [NormCriterion.lean](Schinzel/NormCriterion.lean).
 
 Here is the argument over a totally real field. If $F_a=AB$, replace $B$ by its reciprocal to obtain $H$. The identity $HH^\vee=F_aF_a^\vee$ bounds the support size of $H$ uniformly, by integrality and the sums of coefficient squares over the embeddings. [RealFlip.lean](Schinzel/RealFlip.lean) proves this estimate. The pattern of equal differences of exponents takes only finitely many forms. [LiftPattern.lean](Schinzel/LiftPattern.lean) and [Autocorrelation.lean](Schinzel/Autocorrelation.lean) lift the identity to a nonsingular monomial substitution. Stability forces $A$ or $B$ to be reciprocal up to a unit. The same alternative holds for the core. If $F$ and $F^\vee$ are nonassociate, any nonunit reciprocal divisor of the core contradicts the plane common-zero theorem. The CM argument uses conjugate inversion. For the norm argument, [NormCorrelation.lean](Schinzel/NormCorrelation.lean) lifts the product identity for $N(F)$ while using stability only for $F$.
+
+### Three variables and the common-zero theorem
+
+[ThreeZeros.lean](Schinzel/ThreeZeros.lean) proves **`commonZeros_three`**. For two nonassociate irreducible Laurent polynomials in three variables over a number field, every common zero of $F_a$ and $G_a$ in the multiplicative group is a root of unity outside finitely many exceptional hyperplanes in the direction $a$. There is no bound on $\lVert a\rVert_\infty$ here.
+
+[ThreeLines.lean](Schinzel/ThreeLines.lean) proves both assertions of Theorem A in three variables under each of the three conditions in the plane table. The respective endpoints are `theoremA_three_nonreciprocal`, `theoremA_three_cm_nonreciprocal` and `theoremA_three_normDisjoint`. The proof includes rank descent. Over a totally real field `theoremA_three_iff_primitive_reciprocal` reduces the unrestricted three-variable problem to primitive stable lines of reciprocal equations of ranks two and three.
+
+Write $\nu(a)$ for the least sup norm of a nonzero integral relation on $a$ and $D=\nu(a)-1$. After removing the coordinate gcd we may assume that $a$ is primitive. Suppose $\alpha$ is a common nontorsion zero of degree $d$ over $K$.
+
+1. The argument below gives $d>D^2$ for sufficiently large $D$.
+2. Choose a minimal prime $P$ of $(F,G)$ contained in the ideal of the point $\alpha^a$. There are only finitely many choices. [CurveDimension.lean](Schinzel/CurveDimension.lean) bounds the dimension of the image of the box of radius $B$ modulo $P$ by $C(B+1)$. If $P$ contains $X^w-1$ with $w\ne0$, one fixed such $w$ gives an exceptional hyperplane.
+3. Otherwise take a shortest relation $v$. The binomial $X^v-1$ vanishes at the point and is nonzero modulo $P$. [CurveCut.lean](Schinzel/CurveCut.lean) iterates multiplication by this binomial in the filtered coordinate ring. Every box at the point then has image dimension at most $C(D+1)$. By [PrimitiveImage.lean](Schinzel/PrimitiveImage.lean), one box spans $K(\alpha)$ since the coordinates of $a$ are coprime. This contradicts the quadratic lower bound.
+
+### How the degree bound works
+
+Let $F$ be irreducible and $F\nmid G$ over a number field. In any dimension [CommonHeight.lean](Schinzel/CommonHeight.lean) proves `log_common_degree`. There is a constant $C>0$ such that, for every integer $m\ge1$,
+
+$$\nu(a)>C m^3\quad\Longrightarrow\quad \deg p>m^m$$
+
+for each common nontorsion irreducible factor $p$ of the two specializations, represented with nonzero constant term. [PowerCommon.lean](Schinzel/PowerCommon.lean) deduces $\deg p>D^k$ for any fixed $k$ once $D$ is large and $\nu(a)>D$.
+
+* **Lower height bound.** [Dobrowolski.lean](Schinzel/Dobrowolski.lean) proves a version of [Dobrowolski's theorem](https://doi.org/10.4064/aa-34-4-391-401) with an integer parameter. For $m\ge 2^{20}$ and an algebraic integer of degree at most $m^m$ with distinct nonnegative powers, its Mahler measure satisfies $M^{2^{30}m^3}>2$. [BoundedAuxiliary.lean](Schinzel/BoundedAuxiliary.lean) constructs a polynomial with many vanishing derivatives by pigeonholing all conjugate values at once. [JetFrobenius.lean](Schinzel/JetFrobenius.lean) gives divisibility by a high power of a prime. [LogExtrapolation.lean](Schinzel/LogExtrapolation.lean) forces more distinct roots than the degree permits. [WeakDescent.lean](Schinzel/WeakDescent.lean) treats any prime power at which the degree drops. The height version includes nonintegral numbers via a denominator estimate.
+* **Upper height bound.** Split each equation at a root into minimal vanishing subsums. Across any gap in one subsum the two partial sums are nonzero. The two expressions for their common value up to sign give the local bounds in [GapHeight.lean](Schinzel/GapHeight.lean). If $d=\deg p\le m^m$, every projected exponent difference within such a block has size at most $C_1 d m^3$.
+* **Dimension comparison.** [ChartCommon.lean](Schinzel/ChartCommon.lean) uses the lattice generated by the differences inside the blocks. The translated blocks lift to a finite family in this lattice. A common nonunit divisor of all the lifts would give a common nonunit divisor of $F,G$. In the new coordinates the radius is controlled by the largest projected difference within a block. The box estimate with a sufficiently large multiple of $m^3$ now gives a contradiction.
+
+For a single full-rank irreducible equation in rank at least two, [RelationDegree.lean](Schinzel/RelationDegree.lean) gives $D^k\le C_{F,k}d^{k+1}$ for every $k\ge1$ and $\nu(a)>D$. This holds for each nontorsion irreducible factor, independently of stability.
+
+### Factorization in every rank with a size bound
+
+[LogRange.lean](Schinzel/LogRange.lean) and [LogDescent.lean](Schinzel/LogDescent.lean) use the hypotheses
+
+$$m\ge C,\qquad \nu(a)>C m^3,\qquad \lVert a\rVert_\infty\le m^m.$$
+
+Under each field and polynomial condition in the plane table the two conclusions hold in this range. The proofs are `theoremA_log_nonreciprocal`, `theoremA_log_cm_nonreciprocal` and `theoremA_log_normDisjoint`. The same finite set of isogenies works for all $m$. [LogTransfer.lean](Schinzel/LogTransfer.lean) tracks the change of radius and relation length under a fixed isogeny. The size restriction is substantive in higher ranks. The general theorem allows the radius to grow arbitrarily fast relative to the shortest relation.
+
+### Heights, uniqueness and simplicity
+
+[SupportRigidity.lean](Schinzel/SupportRigidity.lean) proves uniqueness of the support relation assuming the common-zero theorem in the given rank. On a proper subset of the support, insert one monomial at a time. If the new monomial is in the span of its predecessors, its coordinates can be computed using a nonsingular minor of their conjugates. [MinimalPair.lean](Schinzel/MinimalPair.lean) supplies simultaneous bounded integral representatives. [CramerBound.lean](Schinzel/CramerBound.lean) and [RatioDescent.lean](Schinzel/RatioDescent.lean) bound the coordinate heights independently of the field of the root. Northcott leaves finitely many coefficient vectors, each excluded by the common-zero theorem. A repeated factor would supply a second relation via the Euler derivative.
+
+[CoreRegularity.lean](Schinzel/CoreRegularity.lean) combines the degree and height bounds and proves squarefreeness of the core. The results apply unconditionally in ranks two and three to irreducible full-rank equations over every number field, **including reciprocal equations**. Simplicity alone allows several distinct factors. In every rank at least two [LogRegularity.lean](Schinzel/LogRegularity.lean) gives a further test under the same irreducibility and full-rank assumptions. Fix a box of exponents. For $\nu(a)>C m^3$ and a nontorsion factor of degree at most $m^m$, every equation in that box vanishing at the factor is divisible by $F$. The coefficients can depend on $a$ and on the factor.
 
 ### The uniform prime bound
 
