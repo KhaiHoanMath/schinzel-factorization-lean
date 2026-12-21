@@ -107,7 +107,7 @@ def TheoremA (K : Type*) [Field K] [NumberField K] (n : ℕ) : Prop :=
 theorem theoremA_one (K : Type*) [Field K] [NumberField K] : TheoremA K 1 :=
   fun _ hf ht => ⟨finite_rule_one hf ht, fun hn => by omega⟩
 
-/-- Three remaining statements in a fixed dimension at least two. -/
+/-- Three inputs of the original reduction. Reduction.lean eliminates the first two. -/
 structure Inputs (K : Type*) [Field K] (n : ℕ) : Prop where
   components : ∀ F : Laurent K n, Irreducible F → NonTorsion F →
     FullRank F → ComponentDescription F

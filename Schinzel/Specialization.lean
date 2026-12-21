@@ -107,9 +107,12 @@ theorem separate_list (hc : CommonZeros K n) {l : List (Laurent K n)}
 
 
 /-- §7.6 for one isogeny. Factors are chosen before the direction. -/
-theorem fixed_isogeny [CharZero K] {F : Laurent K n} {U : Mat n} {e : ℕ}
+theorem fixed_isogeny_of_separation [CharZero K] {F : Laurent K n} {U : Mat n} {e : ℕ}
     (hf : Irreducible F) (hu : U.det ≠ 0) (hcount : CountComparison F e)
-    (hz : CommonZeros K n)
+    (hsep : ∀ l : List (Laurent K n), (∀ J ∈ l, Irreducible J) →
+      (∀ J ∈ l, J ∣ pull U F) → l.Pairwise (fun J R => ¬Associated J R) →
+      Outside (fun b => (∀ J ∈ l, Irreducible (core (spec b J))) →
+        l.Pairwise (fun J R => ¬Associated (core (spec b J)) (core (spec b R)))))
     (hline : ∀ J : Laurent K n, Irreducible J → J ∣ pull U F →
       Outside (fun b => StableAlong J b → Irreducible (core (spec b J)))) :
     ∃ l : List (Laurent K n), Outside fun a =>
@@ -118,7 +121,7 @@ theorem fixed_isogeny [CharZero K] {F : Laurent K n} {U : Mat n} {e : ℕ}
   have d : ∀ J ∈ l, J ∣ pull U F :=
     fun _ hj => (List.dvd_prod hj).trans ha.symm.dvd
   have hs := (squarefree_pull hu hf).squarefree_of_dvd ha.symm.dvd
-  have hsep := separate_list hz hi (squarefree_list hs hi)
+  have hsep := hsep l hi d (squarefree_list hs hi)
   have he : Outside (fun b => ∀ J ∈ l, spec b J ≠ 0 ∧
       (StableAlong J b → Irreducible (core (spec b J)))) := by
     apply Outside.list
@@ -133,12 +136,25 @@ theorem fixed_isogeny [CharZero K] {F : Laurent K n} {U : Mat n} {e : ℕ}
   have hir (J) (hj : J ∈ l) : Irreducible (core (spec b J)) :=
     (hmem J hj).2 (stable_of_lattice hf.ne_zero hcount hu hU hb (hi J hj) (d J hj))
   refine ⟨hb,H.1,ha,hi,fun J hj => ⟨(hmem J hj).1, hir J hj⟩, ?_, ?_⟩
-  · exact List.Pairwise.imp_of_mem (fun {_ _} hj _ hc hass =>
-      (hir _ hj).not_isUnit (hc.isUnit_of_dvd hass.dvd)) hpair
+  · exact hpair hir
   · have hp := ha.map (spec b)
     rw [spec_pull, hb, map_list_prod] at hp
     exact core_prod l H.1 hp
 
+
+theorem fixed_isogeny [CharZero K] {F : Laurent K n} {U : Mat n} {e : ℕ}
+    (hf : Irreducible F) (hu : U.det ≠ 0) (hcount : CountComparison F e)
+    (hz : CommonZeros K n)
+    (hline : ∀ J : Laurent K n, Irreducible J → J ∣ pull U F →
+      Outside (fun b => StableAlong J b → Irreducible (core (spec b J)))) :
+    ∃ l : List (Laurent K n), Outside fun a =>
+      U.mulVecLin.range = lattice e a → ∀ b, U.mulVec b = a → Induces F a U b l := by
+  apply fixed_isogeny_of_separation hf hu hcount _ hline
+  intro l hi _ hpair
+  refine (separate_list hz hi hpair).mono ?_
+  intro b hp hir
+  exact List.Pairwise.imp_of_mem (fun {_ _} hj _ hc hass =>
+    (hir _ hj).not_isUnit (hc.isUnit_of_dvd hass.dvd)) hp
 
 /-- A finite set of integral isogenies with the prescribed image lattices.
 The cutoff is uniform in the specialization direction. -/
@@ -147,11 +163,9 @@ def FiniteRule (F : Laurent K n) (e : ℕ) : Prop :=
     ∃ N : ℕ, ∀ a : Vec n, NoShortRelation N a →
       ∃ U ∈ s, U.mulVecLin.range = lattice e a ∧ ∃ b l, Induces F a U b l
 
-theorem finite_rule_of_inputs [CharZero K] {F : Laurent K n} {e : ℕ}
-    (hf : Irreducible F) (he : 0 < e) (hc : CountComparison F e)
-    (hz : CommonZeros K n)
-    (hl : ∀ U : Mat n, U.det ≠ 0 → ∀ J : Laurent K n, Irreducible J → J ∣ pull U F →
-      Outside (fun b => StableAlong J b → Irreducible (core (spec b J)))) :
+theorem finite_rule_of_fixed {F : Laurent K n} {e : ℕ} (he : 0 < e)
+    (H : ∀ U : Mat n, U.det ≠ 0 → ∃ l : List (Laurent K n), Outside fun a =>
+      U.mulVecLin.range = lattice e a → ∀ b, U.mulVec b = a → Induces F a U b l) :
     FiniteRule F e := by
   classical
   obtain ⟨s, hs, ha⟩ := finite_isogenies (n := n) he
@@ -160,12 +174,20 @@ theorem finite_rule_of_inputs [CharZero K] {F : Laurent K n} {e : ℕ}
       ∀ b, U.mulVec b = a → ∃ l, Induces F a U b l) := by
     apply Outside.all
     intro U hu
-    obtain ⟨l, h⟩ := fixed_isogeny hf (hs U hu) hc hz (hl U (hs U hu))
+    obtain ⟨l, h⟩ := H U (hs U hu)
     exact h.mono fun _ h' hlat b hb => ⟨l, h' hlat b hb⟩
   apply hall.mono
   intro a h
   obtain ⟨U, hu, hU, b, hb⟩ := ha a
   exact ⟨U, hu, hU, b, h U hu hU b hb⟩
+
+theorem finite_rule_of_inputs [CharZero K] {F : Laurent K n} {e : ℕ}
+    (hf : Irreducible F) (he : 0 < e) (hc : CountComparison F e)
+    (hz : CommonZeros K n)
+    (hl : ∀ U : Mat n, U.det ≠ 0 → ∀ J : Laurent K n, Irreducible J → J ∣ pull U F →
+      Outside (fun b => StableAlong J b → Irreducible (core (spec b J)))) :
+    FiniteRule F e := by
+  exact finite_rule_of_fixed he fun U hu => fixed_isogeny hf hu hc hz (hl U hu)
 
 end Schinzel
 

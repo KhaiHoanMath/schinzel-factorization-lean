@@ -2,6 +2,7 @@ module
 
 public import Schinzel.WittApproximation
 public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 
 @[expose] public section
@@ -91,8 +92,8 @@ theorem small_avoiding_prime :
   have hu : (n : ℝ) ≤ 16 * (1+A^2+Real.log N) := Nat.floor_le (by positivity)
   linarith only [hu, hp', mul_nonneg (sq_nonneg A) hl]
 
-/-- The denominator can be taken to be a prime power, relatively prime
-to N, within a factor p of any required real lower bound. -/
+/-- A power of a prime avoiding N gives a coprime denominator
+within a factor p of any required real lower bound at least one. -/
 theorem avoiding_denominator :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ N : ℕ, N ≠ 0 → ∀ x : ℝ, 1 ≤ x →
       ∃ p b : ℕ, p.Prime ∧ (p : ℝ) ≤ C*(1+Real.log N) ∧ b.Coprime N ∧
@@ -107,4 +108,127 @@ theorem avoiding_denominator :
   · rw [Nat.cast_pow, pow_succ]
     exact mul_le_mul_of_nonneg_right hlo (by positivity)
 
+/-- Absolute constant, chosen once before the field and its primes. -/
+noncomputable def denominatorConstant : ℝ := Classical.choose avoiding_denominator
+
+theorem one_le_denominatorConstant : 1 ≤ denominatorConstant :=
+  (Classical.choose_spec avoiding_denominator).1
+
+/-- Apply the arithmetic-geometric mean inequality to the moduli of
+the scaled dual vector. The index set counts each complex embedding
+separately, so μ is the Euclidean norm for the trace pairing.
+The final hypothesis is the transference inequality. -/
+theorem covering_bound {κ : Type*} [Fintype κ] (x : κ → ℝ) {μ r M : ℝ}
+    (hd : 0 < Fintype.card κ) (hx : ∀ i, 0 < x i) (hr : 0 ≤ r) (hμ : 0 ≤ μ)
+    (hnorm : μ^2 = ∑ i, (x i)^2)
+    (hlog : -(Fintype.card κ : ℝ)*M ≤ ∑ i, Real.log (x i))
+    (htr : μ*r ≤ (Fintype.card κ : ℝ)/2) :
+    r ≤ Real.sqrt (Fintype.card κ)*Real.exp M/2 := by
+  have hd' : (0 : ℝ) < Fintype.card κ := by exact_mod_cast hd
+  have ht (i : κ) : 2 * (Real.log (x i) + M) ≤ (x i)^2 * (Real.exp M)^2 - 1 := by
+    rw [← mul_pow]
+    have h := Real.log_le_sub_one_of_pos (pow_pos (mul_pos (hx i) (Real.exp_pos M)) 2)
+    rw [Real.log_pow, Real.log_mul (hx i).ne' (Real.exp_pos M).ne', Real.log_exp,
+      Nat.cast_ofNat] at h
+    exact h
+  have hs := Finset.sum_le_sum (s := Finset.univ) (fun i _ => ht i)
+  rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul,
+    ← hnorm, Finset.sum_const, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, nsmul_eq_mul] at hs
+  have hamb : Real.sqrt (Fintype.card κ) ≤ μ * Real.exp M := by
+    apply (Real.sqrt_le_iff).mpr
+    rw [mul_pow]
+    exact ⟨by positivity, by linarith only [hs, hlog]⟩
+  apply le_of_mul_le_mul_left _ (Real.sqrt_pos.mpr hd')
+  rw [← mul_div_assoc, ← mul_assoc, Real.mul_self_sqrt hd'.le]
+  linarith only [mul_le_mul_of_nonneg_right hamb hr,
+    mul_le_mul_of_nonneg_right htr (Real.exp_pos M).le]
+
+section Ideal
+variable {O ι : Type*} [CommRing O] [IsDedekindDomain O] [Ring.HasFiniteQuotients O]
+  [Fintype ι]
+
+omit [Ring.HasFiniteQuotients O] in
+/-- A rational denominator coprime to the norm of the modulus is a unit
+at every prime in that modulus. -/
+theorem denominator_notMem (P : ι → Ideal O) (e : ι → ℕ)
+    (hm : ∀ i, (P i).IsMaximal) {b : ℕ}
+    (hb : b.Coprime (Ideal.absNorm (∏ i, P i ^ (e i+1)))) (i : ι) : (b : O) ∉ P i := by
+  let I (i : ι) := P i ^ (e i+1)
+  have hle : ∏ j, I j ≤ P i := by
+    have h : I i ≤ P i ^ 1 := Ideal.pow_le_pow_right (Nat.succ_pos _)
+    rw [pow_one] at h
+    exact (Ideal.prod_le_inf.trans (Finset.inf_le (f := I) (Finset.mem_univ i))).trans h
+  have : (P i).IsPrime := (hm i).isPrime
+  exact Ideal.IsPrime.notMem_of_isCoprime_of_mem hb.symm.cast (hle (Ideal.absNorm_mem _))
+
+/-- Finite part of the approximation argument. The coset of numerators
+and a small denominator leave the choice of an archimedean lift free. -/
+theorem finite_approximation :
+    ∀ (P : ι → Ideal O) (e : ι → ℕ),
+      Function.Injective P → (∀ i, P i ≠ ⊥) → (∀ i, (P i).IsMaximal) →
+      ∀ x : ℝ, 1 ≤ x →
+      ∃ (a : O) (p b : ℕ), p.Prime ∧
+        (p : ℝ) ≤ denominatorConstant*(1+Real.log (Ideal.absNorm (∏ i, P i ^ (e i+1)))) ∧
+        x ≤ b ∧ (b : ℝ) ≤ x*p ∧
+        ∀ z : O, z-a ∈ ∏ i, P i ^ (e i+1) → ∀ i,
+          (b : O) ∉ P i ∧ z ∈ P i ^ e i ∧ z ∉ P i ^ (e i+1) := by
+  have hd := (Classical.choose_spec avoiding_denominator).2
+  intro P e hP hn hm x hx
+  have hn' : Ideal.absNorm (∏ i, P i ^ (e i+1)) ≠ 0 := by
+    rw [Ne, Ideal.absNorm_eq_zero_iff]
+    exact Finset.prod_ne_zero_iff.mpr (fun i _ => pow_ne_zero _ (hn i))
+  obtain ⟨p, b, hp, hu, hb, hx', hb'⟩ := hd _ hn' _ hx
+  obtain ⟨a, ha⟩ := exact_order_coset P e hP hn hm
+  exact ⟨a, p, b, hp, hu, hx', hb', fun z hz i =>
+    ⟨denominator_notMem P e hm hb i, ha z hz i⟩⟩
+
+
+/-- The remaining approximation input is the archimedean covering
+bound. Here u z b denotes z/b, and X i z the modulus of the image of z.
+The three compatibility assumptions express how local logarithms, the
+height and the normalized ideal norm are computed in these coordinates. -/
+theorem Places.approximation_of_cover {κ α : Type*} [Fintype κ] (D : Places κ)
+    (hu : α → ℝ) (s : α → κ → ℝ) (u : O → ℕ → α) (X : κ → O → ℝ)
+    {d δ : ℝ} {R : ℕ} (hd : 1 ≤ d) (hδ : 0 ≤ δ) (hr : 4 ≤ R)
+    (P : ι → Ideal O) (e : ι → ℕ)
+    (hP : Function.Injective P) (hn : ∀ i, P i ≠ ⊥) (hm : ∀ i, (P i).IsMaximal)
+    (norm : Real.log (Ideal.absNorm (∏ i, P i ^ (e i+1))) = d * D.A₀ R)
+    (finite : ∀ (z : O) (b : ℕ), 0 < b → (∀ i, (b : O) ∉ P i ∧ z ∈ P i ^ e i ∧
+      z ∉ P i ^ (e i+1)) → ∀ j, (D.v j).arch = 0 → (D.v j).realizes R (s (u z b) j))
+    (infinite : ∀ (z : O) (b : ℕ), 0 < b → ∀ j, (D.v j).arch = 1 →
+      s (u z b) j = -Real.log (X j z / b))
+    (height : ∀ (z : O) (b : ℕ), 0 < b → (∀ j, (D.v j).arch = 1 → X j z ≤ b) →
+      hu (u z b) ≤ Real.log b)
+    (cover : ∀ a : O, ∀ y : ℝ, 0 < y → ∃ z : O, z-a ∈ ∏ i, P i ^ (e i+1) ∧
+      ∀ j, (D.v j).arch = 1 →
+        |Real.exp ((D.v j).target R) * X j z - y| ≤
+          Real.sqrt d * Real.exp (δ + D.A₀ R + D.T₀ R)/2) :
+    Nonempty (D.Approximation hu s R denominatorConstant d δ) := by
+  have hr' : (4:ℝ) ≤ R := by exact_mod_cast hr
+  let M := δ + D.A₀ R + D.T₀ R
+  have hM : 0 ≤ M := add_nonneg (add_nonneg hδ (D.A₀_nonneg R)) (D.T₀_nonneg hr')
+  have hx : 1 ≤ 16 * Real.sqrt d * Real.exp M := by
+    have hd' : 1 ≤ Real.sqrt d := by
+      simpa using Real.sqrt_le_sqrt hd
+    exact one_le_mul_of_one_le_of_one_le (by linarith) (Real.one_le_exp_iff.mpr hM)
+  obtain ⟨a, p, b, hp, hp', hb, hb', horders⟩ := finite_approximation P e hP hn hm _ hx
+  rw [norm] at hp'
+  have hb0 : (0:ℝ) < b := by linarith
+  have hb0' : 0 < b := by exact_mod_cast hb0
+  obtain ⟨z, hz, hbox⟩ := cover a (2*b/3) (by positivity)
+  have hbox' (j : κ) (hj : (D.v j).arch = 1) :
+      |Real.exp ((D.v j).target R) * X j z - 2*b/3| ≤ (b:ℝ)/8 := by
+    refine (hbox j hj).trans ?_
+    unfold M at hb
+    linarith
+  refine ⟨⟨u z b, p, b, by exact_mod_cast hp.pos, hb0, hp', hb', height z b hb0' ?_,
+    finite z b hb0' (horders z hz), fun j hj => ⟨X j z, infinite z b hb0' j hj, hbox' j hj⟩⟩⟩
+  intro j hj
+  have hs := (abs_le.mp (hbox' j hj)).2
+  have ht := Real.one_le_exp_iff.mpr (((D.v j).target_bound hr').1)
+  by_contra! h
+  have hu := mul_le_mul_of_nonneg_right ht (hb0.trans h).le
+  linarith only [hs, hu, h, hb0]
+
+end Ideal
 end Schinzel.Witt

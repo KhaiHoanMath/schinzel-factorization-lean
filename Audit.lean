@@ -27,6 +27,29 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.theoremA_plane_of_line
 #print axioms Schinzel.Witt.avoiding_denominator
 
+#print axioms Schinzel.stableAlong_residue_test
+#print axioms Schinzel.exists_torsion_detector
+#print axioms Schinzel.common_degree_lt
+#print axioms Schinzel.FullRank.core_width
+#print axioms Schinzel.outside_not_associated
+#print axioms Schinzel.finite_rule_of_line
+#print axioms Schinzel.theoremA_of_lines_only
+#print axioms Schinzel.theoremA_of_covers_only
+
+#print axioms Schinzel.finite_stable_factors
+#print axioms Schinzel.StableFactors.induces_iff
+#print axioms Schinzel.torsion_degree_bound
+#print axioms Schinzel.theoremA_of_vertex_eisenstein
+#print axioms Schinzel.exists_strip_test_scaled
+#print axioms Schinzel.exists_transferred_test_line
+#print axioms Schinzel.Witt.ArithmeticPlaces.rational_approximation
+#print axioms Schinzel.Witt.ArithmeticPlaces.asymmetric
+#print axioms Schinzel.lineTheorem_iff_primitiveScaleTests
+#print axioms Schinzel.root_prime_dvd_modulus
+#print axioms Schinzel.uniform_of_nontorsion_ratio
+#print axioms Schinzel.lineTheorem_iff_primitive_and_torsion
+#print axioms Schinzel.theoremA_of_primitive_and_torsion
+
 open Lean in
 run_cmd do
   let env ← getEnv
