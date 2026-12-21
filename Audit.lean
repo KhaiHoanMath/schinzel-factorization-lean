@@ -154,6 +154,16 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.outside_support_rigidity
 #print axioms Schinzel.outside_squarefree_core_le_three
 
+#print axioms Schinzel.primitive_radius_bound
+#print axioms Schinzel.chart_vandermonde_dvd
+#print axioms Schinzel.chordal_det_bound
+#print axioms Schinzel.chordalProduct_discr
+#print axioms Schinzel.determinant_comparison
+#print axioms Schinzel.infinite_det_log_bound
+#print axioms Schinzel.discriminant_comparison
+#print axioms Schinzel.archimedean_comparison
+#print axioms Schinzel.discriminant_upper
+
 open Lean in
 run_cmd do
   let env ← getEnv

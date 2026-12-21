@@ -27,8 +27,16 @@ public import Schinzel.Capelli
 public import Schinzel.ChangeConstants
 public import Schinzel.ChartBasis
 public import Schinzel.ChartCommon
+public import Schinzel.ChartEvaluation
 public import Schinzel.ChartFamilies
+public import Schinzel.ChartIntegral
 public import Schinzel.ChartLift
+public import Schinzel.ChartMatrix
+public import Schinzel.ChartPartition
+public import Schinzel.Chordal
+public import Schinzel.ChordalDeterminant
+public import Schinzel.ChordalProduct
+public import Schinzel.ChordalRatio
 public import Schinzel.ClusterGap
 public import Schinzel.CoefficientField
 public import Schinzel.CommonHeight
@@ -53,6 +61,9 @@ public import Schinzel.DeckStability
 public import Schinzel.DeckTwist
 public import Schinzel.DegreeEscape
 public import Schinzel.Descent
+public import Schinzel.DeterminantProduct
+public import Schinzel.DiscriminantComparison
+public import Schinzel.DiscriminantScale
 public import Schinzel.DistinctPowers
 public import Schinzel.Dobrowolski
 public import Schinzel.EisensteinLine
@@ -68,6 +79,7 @@ public import Schinzel.FactorCount
 public import Schinzel.FactorExistence
 public import Schinzel.FiniteCommon
 public import Schinzel.FiniteConstants
+public import Schinzel.FiniteDeterminant
 public import Schinzel.FiniteGauss
 public import Schinzel.FixedRelations
 public import Schinzel.FixedRoot
@@ -99,6 +111,7 @@ public import Schinzel.HeightExponent
 public import Schinzel.HeightPair
 public import Schinzel.Hermitian
 public import Schinzel.IndependentSupports
+public import Schinzel.InfiniteDeterminant
 public import Schinzel.IntegralPlaces
 public import Schinzel.IntegralSplit
 public import Schinzel.IntegralUnit
@@ -193,7 +206,9 @@ public import Schinzel.Reduction
 public import Schinzel.RelationBinomial
 public import Schinzel.RelationDegree
 public import Schinzel.RootClusters
+public import Schinzel.RootDiscriminant
 public import Schinzel.RootGap
+public import Schinzel.RootGauss
 public import Schinzel.RootHeightExponent
 public import Schinzel.RootIntersection
 public import Schinzel.RootNorm

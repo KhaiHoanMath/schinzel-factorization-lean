@@ -8,7 +8,7 @@ public import Schinzel.LogLines
 /-!
 # Descent to the affine span in the logarithmic range
 
-An unused variable can be deleted without increasing the radius of the
+An unused variable can be deleted without increasing the primitive radius of the
 direction or shortening its shortest relation. The unimodular change of
 coordinates which exposes this variable is fixed by the equation. It is
 therefore absorbed by a change in the cutoff in `LogRange`.
@@ -36,8 +36,17 @@ theorem LogFactorizationRule.extend (h : LogFactorizationRule F) :
     obtain ⟨U, hu, rfl⟩ := Finset.mem_image.mp hv
     rw [det_extendMatrix]
     exact hs U hu
-  · have htail : radius (Fin.tail a) ≤ radius a :=
-      Finset.sup_le fun i _ => inBox_radius a i.succ
+  · have htail : radius (primitivePart (Fin.tail a)) ≤ radius (primitivePart a) := by
+      by_cases ha0 : a = 0
+      · rw [ha0, show Fin.tail (0 : Vec (n+1)) = (0 : Vec n) from rfl, primitivePart_zero,
+          primitivePart_zero]
+        simp [radius]
+      apply le_trans _ (show radius (Fin.tail (primitivePart a)) ≤ radius (primitivePart a) from
+        Finset.sup_le fun i _ => inBox_radius (primitivePart a) i.succ)
+      apply primitive_radius_bound (one_ne_zero : (1 : ℤ) ≠ 0)
+        (Int.natCast_ne_zero.mpr (coordGcd_pos ha0).ne')
+      rw [one_smul]
+      exact congrArg Fin.tail (coordGcd_smul_primitivePart a).symm
     obtain ⟨U, hu, b, l, hi⟩ := ha m hm _ hrel.tail (htail.trans hrad)
     exact ⟨_, Finset.mem_image_of_mem _ hu, _, _, hi.extend⟩
 
