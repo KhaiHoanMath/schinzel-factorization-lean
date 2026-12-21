@@ -65,21 +65,23 @@ theorem discriminantHeight_le_descent (hp : P ≠ 0) (hdv : H ∣ P) {a : K} (ha
   linarith only [hb]
 
 omit [NumberField K] in
-/-- List the roots of a separable divisor once in an algebraic closure,
+/-- List the roots of a separable divisor in any splitting field,
 with none at the origin. -/
-theorem one_place_roots (H : K[X]) (hs : H.Separable) (h0 : H.coeff 0 ≠ 0) :
-    ∃ z : Fin H.natDegree → AlgebraicClosure K, Function.Injective z ∧
-      (∀ i, z i ≠ 0) ∧ H.map (algebraMap K (AlgebraicClosure K)) =
-        C (algebraMap K (AlgebraicClosure K) H.leadingCoeff) * ∏ i, (X - C (z i)) := by
+theorem one_place_roots_of_splits (E : Type*) [Field E] [Algebra K E]
+    (H : K[X]) (hs : H.Separable) (h0 : H.coeff 0 ≠ 0)
+    (hsplit : (H.map (algebraMap K E)).Splits) :
+    ∃ z : Fin H.natDegree → E, Function.Injective z ∧
+      (∀ i, z i ≠ 0) ∧ H.map (algebraMap K E) =
+        C (algebraMap K E H.leadingCoeff) * ∏ i, (X - C (z i)) := by
   classical
-  let ψ := algebraMap K (AlgebraicClosure K)
+  let ψ := algebraMap K E
   let s := (H.map ψ).roots.toFinset
   have hnodup : (H.map ψ).roots.Nodup := nodup_roots hs.map
   have hc : Fintype.card s = H.natDegree := by
     rw [Fintype.card_coe, Multiset.toFinset_card_of_nodup hnodup,
-      IsAlgClosed.card_roots_eq_natDegree, natDegree_map_eq_of_injective ψ.injective]
+      ← hsplit.natDegree_eq_card_roots, natDegree_map_eq_of_injective ψ.injective]
   let e := (Fintype.equivFinOfCardEq hc).symm
-  let z : Fin H.natDegree → AlgebraicClosure K := fun i => (e i).val
+  let z : Fin H.natDegree → E := fun i => (e i).val
   refine ⟨z, Subtype.val_injective.comp e.injective, ?_, ?_⟩
   · intro i hi
     have hmem : z i ∈ (H.map ψ).roots := Multiset.mem_toFinset.mp (e i).property
@@ -93,9 +95,18 @@ theorem one_place_roots (H : K[X]) (hs : H.Separable) (h0 : H.coeff 0 ≠ 0) :
         Finset.prod_coe_sort s (fun c => X - C c)]
       change (s.val.map (fun c => X - C c)).prod = _
       rw [show s.val = (H.map ψ).roots from Multiset.dedup_eq_self.mpr hnodup]
-    have h := (IsAlgClosed.splits (H.map ψ)).eq_prod_roots
+    have h := hsplit.eq_prod_roots
     rw [leadingCoeff_map_of_injective ψ.injective, ← hprod] at h
     exact h
+
+omit [NumberField K] in
+/-- List the roots of a separable divisor once in an algebraic closure,
+with none at the origin. -/
+theorem one_place_roots (H : K[X]) (hs : H.Separable) (h0 : H.coeff 0 ≠ 0) :
+    ∃ z : Fin H.natDegree → AlgebraicClosure K, Function.Injective z ∧
+      (∀ i, z i ≠ 0) ∧ H.map (algebraMap K (AlgebraicClosure K)) =
+        C (algebraMap K (AlgebraicClosure K) H.leadingCoeff) * ∏ i, (X - C (z i)) :=
+  one_place_roots_of_splits _ H hs h0 (IsAlgClosed.splits _)
 
 /-- The upper bound for a separable divisor with nonzero constant term.
 No roots, splitting field or valuation extensions are additional data. -/

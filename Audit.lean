@@ -191,6 +191,37 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.fibre_laurent_primitive
 #print axioms Schinzel.fibreLoss_bound_map
 
+#print axioms Schinzel.Witt.LineAtlas.integral_first
+#print axioms Schinzel.Witt.LineAtlas.size
+#print axioms Schinzel.Witt.LineAtlas.chart_selection
+#print axioms Schinzel.Witt.LineAtlas.asymmetric_of_affine
+#print axioms Schinzel.one_place_complex_nonexceptional
+#print axioms Schinzel.fibreLoss_plane
+#print axioms Schinzel.fibre_sections_finite
+#print axioms Schinzel.branch_sumlogs_height
+#print axioms Schinzel.count_large_branches
+#print axioms Schinzel.approximate_minor
+#print axioms Schinzel.CyclicData.sheet_gram
+#print axioms Schinzel.gram_completion
+#print axioms Schinzel.Grid.sampling
+#print axioms Schinzel.Grid.dual_sampling
+#print axioms Schinzel.Grid.rational_rounding_energy
+#print axioms Schinzel.Grid.circular_weighted
+#print axioms Schinzel.Grid.minor_of_sheets
+#print axioms Schinzel.Grid.major_of_sheets
+
+#print axioms Schinzel.Witt.ArithmeticPlaces.divisorRadical_prod_zpow_le_height
+#print axioms Schinzel.Witt.LineAtlas.asymmetric_height_prime_sums
+#print axioms Schinzel.fibre_sections_plane
+#print axioms Schinzel.bounded_fibre_sections_plane
+#print axioms Schinzel.CyclicData.completed_determinant
+#print axioms Schinzel.SheetCompletion.energy
+#print axioms Schinzel.Grid.sheetLoss_le
+#print axioms Schinzel.Grid.SheetBounds.covers
+
+#print axioms Schinzel.Grid.SheetBounds.excludes_smaller_factor
+#print axioms Schinzel.Grid.degree_via_sheets
+
 open Lean in
 run_cmd do
   let env ← getEnv
