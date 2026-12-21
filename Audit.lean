@@ -410,6 +410,31 @@ import Lean.Util.CollectAxioms
 
 #print axioms Schinzel.Toric.kummer_seriesRoot
 
+#print axioms Schinzel.Toric.VerticalAJ.crossing
+#print axioms Schinzel.Toric.transverse_inverse
+#print axioms Schinzel.Toric.VerticalAJ.ends
+#print axioms Schinzel.Toric.ClassicalAJ.vertical
+#print axioms Schinzel.Toric.weierstrassAJ_iff
+#print axioms Schinzel.Toric.Puiseux.resolves
+#print axioms Schinzel.Toric.puiseux_embed
+#print axioms Schinzel.Toric.series_finite_split
+#print axioms Schinzel.Toric.puiseux_split_two_monic
+#print axioms Schinzel.Toric.Axes.common_ramification
+#print axioms Schinzel.Toric.ajNorm_map
+#print axioms Schinzel.Toric.exists_derivative_polynomial
+#print axioms Schinzel.Toric.derivative_integral_of_descent
+#print axioms Schinzel.Toric.splits_of_integral_derivatives
+#print axioms Schinzel.Toric.Axes.intersection
+#print axioms Schinzel.Toric.Axes.splits_of_two_axes
+#print axioms Schinzel.Toric.abhyankar_jung
+#print axioms Schinzel.surfaceBounds_of_branches
+#print axioms Schinzel.surfaceBounds_of_abhyankar_jung
+#print axioms Schinzel.surfaceBounds
+#print axioms Schinzel.theoremA_of_witt
+
+#print axioms Schinzel.Toric.abhyankar_jung_factorial
+#print axioms Schinzel.Toric.splits_of_common_multiple
+
 open Lean in
 run_cmd do
   let env ← getEnv

@@ -40,6 +40,7 @@ lake env bash -eu -c '
   export LEAN_PATH="$1:$LEAN_PATH"
   lean -R "$2" -o "$1/LinkedWitt.olean" "$2/LinkedWitt.lean"
   "$1/WittLink" audit
+  lean "$2/CheckStatement.lean"
 ' bash "$dir" "$src"
 rm -f -- "$dir/keep.bin"
 echo "The linked estimates and factorization theorems passed."

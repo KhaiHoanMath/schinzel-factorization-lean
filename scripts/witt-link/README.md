@@ -30,8 +30,11 @@ The linked module also checks the following declarations.
 | `Schinzel.theoremA_of_surface_contacts` | Both assertions in arbitrary dimension under the geometric hypothesis `Schinzel.SurfaceBounds K n`. |
 | `Schinzel.theoremA_of_local_geometry` | The same conclusion given a corner root and regularity at the ends and transverse crossings. |
 | `Schinzel.theoremA_of_local_splitting` | The same conclusion given local splitting conditions on the original cover. |
+| `Schinzel.stable_line_irreducibility` | Generic stable-line irreducibility without a primitivity assumption. |
+| `Schinzel.theoremA` | Theorem A for every number field in every dimension. |
+| `Schinzel.schinzel_factorization` | The same conclusion with both the finite rule and the prescribed modulus displayed. |
 
-The last three rows give alternative **conditional** statements. The [local proof guide](../../LOCAL-SPLITTING.md) describes the formalization that remains.
+The three implications with explicit local or surface hypotheses document intermediate stages. The library now [proves the geometric estimate](../../LOCAL-SPLITTING.md). The main declaration uses that proof and the replayed Witt declarations.
 
 ## Reproduce the link
 
@@ -59,6 +62,8 @@ The [MIT verification page](https://math.mit.edu/~drew/abc-lean/) publishes the 
 
 1. [Select.cpp](Select.cpp) follows the types and proof terms of the three upstream declarations. It stops at constants already present in the local Lean environment. A second pass copies the selected records verbatim, keeping the original expression identifiers.
 2. [WittLink.lean](WittLink.lean) parses the records using `LeanExport.parseStream`. It rejects postulates, partial declarations, unsafe declarations and duplicate names. Lean's `Kernel.Environment.replay` checks the declarations in the environment of the full `Schinzel` library. An incompatible local definition or missing dependency causes kernel checking to fail when the corresponding term is used.
-3. Lean elaborates [LinkedWitt.lean](LinkedWitt.lean) against this checked module. The two hypotheses are instantiated with the same range predicate. The proof of `rangeTop` supplies the number-field interpolation instance explicitly. The script then traverses the dependencies of these conclusions, requires all three upstream declarations to occur and rejects axioms outside the list above.
+3. Lean elaborates [LinkedWitt.lean](LinkedWitt.lean) against this checked module. The two hypotheses are instantiated with the same range predicate. The proof of `rangeTop` supplies the number-field interpolation instance explicitly. The first dependency traversal starts from `Schinzel.theoremA` alone. It requires all three upstream declarations and the proofs of `Schinzel.Toric.abhyankar_jung` and `Schinzel.surfaceBounds` to occur. A second traversal checks the linked group of results. Both reject unsafe or partial dependencies and axioms outside the list above.
+
+4. [CheckStatement.lean](CheckStatement.lean) imports the resulting module and checks Theorem A against both its named type and a version spelling out the quantifiers, excluded relations, and column lattice.
 
 The selector is specific to this pinned proof export. It neither constructs Lean terms nor adds declarations to an environment. The generated binary modules and the proof archive are local build products.

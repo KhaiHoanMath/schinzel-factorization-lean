@@ -1,6 +1,7 @@
 import UpstreamWitt
 import Schinzel.WittBadPrimes
-import Schinzel.ToricSplittingCriterion
+import Schinzel.ToricAbhyankarJung
+import Schinzel.Equivalence
 
 /-!
 # The four-chart height estimate from the checked Witt theorem
@@ -253,6 +254,27 @@ theorem theoremA_of_local_splitting
     TheoremA K n :=
   theoremA_of_surface_contacts (surfaceBounds_of_local_splitting ha he ht)
 
+/-- Schinzel's factorization conjecture for all number fields and
+all dimensions. The second clause of `Conclusion` uses the second
+Smith invariant of the lattice of vertex differences. -/
+theorem theoremA (K : Type*) [Field K] [NumberField K] (n : ℕ) : TheoremA K n :=
+  theoremA_of_witt (fun _ => InVanishingRange) rangeTop affineTheorem
+
+/-- The two clauses, without the abbreviations for the main statement. -/
+theorem schinzel_factorization {F : Laurent K n} (hi : Irreducible F) (ht : NonTorsion F) :
+    FactorizationRule F ∧ (2 ≤ n → ∀ hr : FullRank F, FiniteRule F (modulus hr)) :=
+  theoremA K n F hi ht
+
+/-- Stability along a general line forces irreducibility after
+torsion factors are removed. There is no primitivity restriction. -/
+theorem stable_line_irreducibility (hn : 2 ≤ n) (J : Laurent K n)
+    (hi : Irreducible J) (hr : FullRank J) :
+    Outside (fun a => StableAlong J a → Irreducible (core (spec a J))) :=
+  (theoremA K n).line hn J hi hr
+
+#print axioms stable_line_irreducibility
+#print axioms theoremA
+#print axioms schinzel_factorization
 #print axioms theoremA_of_local_splitting
 #print axioms theoremA_support_rank_le_two
 #print axioms theoremA_of_local_geometry

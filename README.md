@@ -6,19 +6,28 @@
 
 [Manuscript (PDF)](paper/Schinzel-Theorem-A.pdf) · [LaTeX source](paper/Schinzel-Theorem-A.tex) · [Lean library](Schinzel.lean) · [Axiom audit](Audit.lean)
 
-**Proof status.** The [linked Lean proof](scripts/witt-link/LinkedWitt.lean) establishes the **root-discriminant lower bound in every dimension** and **Theorem A for every support of affine rank at most two over any number field**, including reciprocal equations in arbitrarily many variables. The unrestricted theorem in higher dimensions remains conditional on [a geometric estimate on surfaces](#the-remaining-surface-estimate). A separate argument reduces that estimate to [three local splitting statements](LOCAL-SPLITTING.md).
+**Theorem A is proved in Lean for every number field and every dimension.** The main declaration in [LinkedWitt.lean](scripts/witt-link/LinkedWitt.lean) is
 
-| Result | Lean declaration | Where it is checked |
+```lean
+theorem theoremA (K : Type*) [Field K] [NumberField K] (n : ℕ) : TheoremA K n :=
+  theoremA_of_witt (fun _ => InVanishingRange) rangeTop affineTheorem
+```
+
+The theorem covers nonprimitive directions and reciprocal equations. In full affine rank $n\ge 2$ it gives the prescribed lattice $\mathbb Z a+d_2\mathbb Z^n$, where $d_2$ is the second Smith invariant of the lattice of **vertex differences**. See [the expanded statement check](scripts/witt-link/CheckStatement.lean), [the statement](Schinzel/Descent.lean), [the two factorization rules](Schinzel/Specialization.lean) and [the modulus](Schinzel/TheoremA.lean).
+
+Run `bash scripts/verify.sh` from the repository root for the complete check. The library proves the geometric estimates and reduces the arithmetic to two statements of the Witt vanishing theory. The [linked build](scripts/witt-link/README.md) replays the relevant proof terms from the public ABC export and instantiates both statements. The audit starts at `Schinzel.theoremA` and permits only `propext`, `Classical.choice` and `Quot.sound`. A plain `lake build` stops before the external proof replay.
+
+## Guide to the proof
+
+| Result | Lean declaration in `Schinzel` | Verification |
 | --- | --- | --- |
-| Common zeros in every dimension | [`commonZeros_all`](Schinzel/CommonAllRanks.lean) | Ordinary build |
-| Nonreciprocal equations in every dimension over totally real fields, and two related criteria | [`theoremA_nonreciprocal`, `theoremA_cm_nonreciprocal`, `theoremA_normDisjoint`](Schinzel/CommonFactorization.lean) | Ordinary build |
-| Root-discriminant estimate in all ranks at least two | `root_discriminant_lower_bound` | Linked build |
-| Theorem A in the plane | `theoremA_two` | Linked build |
-| Arbitrarily many variables with support of affine rank at most two | `theoremA_support_rank_le_two` | Linked build |
-| Theorem A in all dimensions, assuming `SurfaceBounds K n` | `theoremA_of_surface_contacts` | Linked build |
-| Theorem A from local splitting in two base variables | `theoremA_of_local_splitting` | Linked build |
-
-All declaration names in the table are in the namespace `Schinzel`. [Descent.lean](Schinzel/Descent.lean) defines `TheoremA` and `Conclusion`. The distinction between the two builds matters. The ordinary build and the GitHub badge check the reduction from the two upstream Witt statements. The [separate verification command](scripts/witt-link/README.md) replays their proofs from the public ABC export and checks the resulting theorems. Only the higher-rank argument needs the surface estimate.
+| Two-variable Abhyankar–Jung | [`Toric.abhyankar_jung`](Schinzel/ToricAbhyankarJung.lean) and [the factorial bound](Schinzel/ToricAJTwoParameters.lean) | Library |
+| [Contact estimate in the tower of fields](LOCAL-SPLITTING.md) | [`surfaceBounds`](Schinzel/ToricAbhyankarJung.lean) | Library |
+| Common zeros in every dimension | [`commonZeros_all`](Schinzel/CommonAllRanks.lean) | Library |
+| Reduction to Witt vanishing and interpolation | [`theoremA_of_witt`](Schinzel/ToricAbhyankarJung.lean) | Library |
+| [Root-discriminant estimate](#the-root-discriminant-estimate-in-every-dimension) in all ranks at least two | `root_discriminant_lower_bound` | Linked |
+| Irreducibility on general stable lines | `stable_line_irreducibility` | Linked |
+| Both assertions of Theorem A | [`theoremA` and `schinzel_factorization`](scripts/witt-link/LinkedWitt.lean) | Linked |
 
 ## The question
 
@@ -30,7 +39,7 @@ In [Specialization.lean](Schinzel/Specialization.lean), `Induces F a U b l` uses
 * `FiniteRule F e` also requires the image lattice of the selected matrix to be $\mathbb Z a+e\mathbb Z^n$.
 * [TorsionZeros.lean](Schinzel/TorsionZeros.lean) characterizes $P^\circ$ through its geometric zeros, including multiplicities. [TestLine.lean](Schinzel/TestLine.lean) constructs admissible directions in prescribed residue classes.
 
-## Unconditional cases in any dimension
+## Special cases and alternative proofs
 
 ### Support of affine rank at most two
 
@@ -80,7 +89,7 @@ $$1+p\sum_{i=1}^n(T^{a_i}+T^{-a_i}).$$
 
 [Descent.lean](Schinzel/Descent.lean) defines `Schinzel.TheoremA K n`, including both assertions of the manuscript. Here are the two principal results for general equations.
 
-* [StableFactors.lean](Schinzel/StableFactors.lean) proves `finite_stable_factors` **unconditionally**. For each residue class of $a$ modulo $e=d_2$, one can fix a matrix $U$ and a full list of irreducible factors $J$ of $F_U$. For all sufficiently general $a$ in that class, $U\mathbb Z^n=\mathbb Z a+e\mathbb Z^n$ and $a=Ub$. Every $J$ has full rank and stays irreducible under all nonsingular pullbacks through which $b$ factors. The polynomials $J_b^\circ$ are nonunits, are pairwise nonassociate and multiply to $F_a^\circ$ up to a unit. They may still have common factors. The lemma `StableFactors.induces_iff` identifies the one additional conclusion required for the same list to work in Theorem A.
+* [StableFactors.lean](Schinzel/StableFactors.lean) proves `finite_stable_factors` **unconditionally**. For each residue class of $a$ modulo $e=d_2$, one can fix a matrix $U$ and a full list of irreducible factors $J$ of $F_U$. For all sufficiently general $a$ in that class, $U\mathbb Z^n=\mathbb Z a+e\mathbb Z^n$ and $a=Ub$. Every $J$ has full rank and stays irreducible under all nonsingular pullbacks through which $b$ factors. The polynomials $J_b^\circ$ are nonunits, are pairwise nonassociate and multiply to $F_a^\circ$ up to a unit. This intermediate construction alone does not rule out common factors. The lemma `StableFactors.induces_iff` identifies the one additional conclusion required for the same list to work in Theorem A.
 * [Reduction.lean](Schinzel/Reduction.lean) proves the following **conditional** theorem over a number field $K$.
 
 ```lean
@@ -90,7 +99,7 @@ theorem theoremA_of_lines_only
 
 For a full-rank irreducible $J$, `LineTheorem` asks that $J_b^\circ$ be irreducible outside finitely many proper rational hyperplanes whenever $J$ stays irreducible under every nonsingular pullback whose column lattice contains $b$. The exceptional hyperplanes may depend on $J$. [StableResidue.lean](Schinzel/StableResidue.lean) reduces the latter stability test to a single isogeny per residue class. The proof no longer assumes either `ComponentDescription` or `CommonZeros`. The older reductions remain available.
 
-[Equivalence.lean](Schinzel/Equivalence.lean) proves the converse. For an irreducible full-rank equation in dimension at least two, `FullRank.nonTorsion` supplies the nontorsion hypothesis. On a stable line any source factorization in Theorem A has just one entry, so the target is irreducible. Thus, for each number field, the assertion in all dimensions is equivalent to the stable-line assertion in all ranks at least two. This equivalence pinpoints the outstanding problem.
+[Equivalence.lean](Schinzel/Equivalence.lean) proves the converse. For an irreducible full-rank equation in dimension at least two, `FullRank.nonTorsion` supplies the nontorsion hypothesis. On a stable line any source factorization in Theorem A has just one entry, so the target is irreducible. Thus, for each number field, the assertion in all dimensions is equivalent to the stable-line assertion in all ranks at least two. The linked proof gives this conclusion as `stable_line_irreducibility`.
 
 ### The second Smith invariant
 
@@ -225,7 +234,7 @@ Take $Q$ absolutely irreducible with saturated support over the field $K$ genera
 
 For saturated rational equations on primitive lines, [CyclotomicTransfer.lean](Schinzel/CyclotomicTransfer.lean) needs only the rational theorem to pass to a field generated by a root of unity $\zeta$. The translation $X_i\mapsto\zeta^{a_i}X_i$ gives only finitely many equations. Their coefficient ratios generate the required field, and the specialization changes by $T\mapsto\zeta T$. More generally it suffices that the projected differences have gcd coprime to the order of $\zeta$.
 
-The higher-dimensional rational theorem and the general assertion about new constants remain unproved here.
+Applying this equivalence to the linked theorem gives both the rational theorem and the assertion about new constants.
 
 ### Reductions to primitive lines
 
@@ -263,7 +272,7 @@ $r\big(d\log N-D_K(H)+2d h_1(G)\big)\le dU,\qquad
 
 then $d\ge 4N/5$. This excludes a divisor of degree at most half the degree of the specialization, which is at most $N+L\le 3N/2$. The constants are sufficient for the proof and have not been optimized.
 
-[PlaneSections.lean](Schinzel/PlaneSections.lean) applies this estimate to a polynomial representing the nontorsion part on a primitive stable line. A uniform lower cutoff on divisor degrees is allowed by [DegreeEscape.lean](Schinzel/DegreeEscape.lean). This implication is conditional on the existence of the sections.
+[PlaneSections.lean](Schinzel/PlaneSections.lean) applies this estimate to a polynomial representing the nontorsion part on a primitive stable line. A uniform lower cutoff on divisor degrees is allowed by [DegreeEscape.lean](Schinzel/DegreeEscape.lean). The required sections are constructed [below](#from-the-surface-estimate-to-the-required-sections).
 
 ```lean
 theorem theoremA_of_plane_sections
@@ -326,7 +335,7 @@ For the rational equation clear denominators and apply the product formula to th
 * [ArchComplete.lean](Schinzel/ArchComplete.lean) sums over the retained charts and conjugates. At finite places [FiniteContactConclusion.lean](Schinzel/FiniteContactConclusion.lean) separates the simple contacts and the height terms from the costs assigned to critical points. [FiniteContactOrbit.lean](Schinzel/FiniteContactOrbit.lean) accounts for conjugates, and [IntermediateCostConclusion.lean](Schinzel/IntermediateCostConclusion.lean) gives the uniform estimate.
 * [CriticalConclusion.lean](Schinzel/CriticalConclusion.lean) combines the two inequalities. [LinkedWitt.lean](scripts/witt-link/LinkedWitt.lean) instantiates the common vanishing input and deduces `theoremA_two`. This last theorem has conclusion `TheoremA K 2` for an arbitrary number field $K$. Primitivity and the full-rank hypothesis belong to the intermediate argument.
 
-### The remaining surface estimate
+### The surface estimate
 
 [SurfaceBounds](Schinzel/ToricCriterion.lean) is vacuous for $n\le2$. For $n\ge3$ it asks for [SurfaceContact](Schinzel/ToricClosedContacts.lean) over $\overline K$ and the next $n-2$ fields obtained by adjoining one transcendental variable at a time. Here is the precise two-dimensional question over any one of these fields $k$.
 
@@ -338,25 +347,21 @@ $$f(0)\ne0,\qquad f\mid\Delta_j(T,T^B),\qquad B\le128d^5\deg f,$$
 
 and every geometric root of $f$ is a multiple zero of $A(T,T^B)$. The divisibility is in the Laurent ring. The multiplicities used in the degree of $f$ come from $\Delta_j$, even when $A$ is reduced.
 
-[ToricSurfaceBound.lean](Schinzel/ToricSurfaceBound.lean) compares this lower bound with the upper bound for contacts on lines without short relations. [ToricRestriction.lean](Schinzel/ToricRestriction.lean) and [ToricTower.lean](Schinzel/ToricTower.lean) carry out the induction over rational function fields. The resulting linked implication is
+[ToricSurfaceBound.lean](Schinzel/ToricSurfaceBound.lean) compares this lower bound with the upper bound for contacts on lines without short relations. [ToricRestriction.lean](Schinzel/ToricRestriction.lean) and [ToricTower.lean](Schinzel/ToricTower.lean) carry out the induction over rational function fields. The theorem [`surfaceBounds`](Schinzel/ToricAbhyankarJung.lean) supplies this estimate in every rank and in characteristic zero.
 
-```lean
-theorem theoremA_of_surface_contacts (hg : SurfaceBounds K n) : TheoremA K n
-```
+### Local splitting
 
-### Reduction to local splitting
+At the corner, at zero and infinity, and at a transverse intersection we need formal branches with different integrality properties. The [local proof guide](LOCAL-SPLITTING.md) gives the details and the corresponding Lean declarations. The common input is the two-variable Abhyankar–Jung theorem. The proof first constructs splittings in the two orders of iterated series. A norm polynomial for each successive derivative of a root detects the possible poles in both orders. The normal-crossing discriminant then forces every coefficient of the root to be integral.
 
-In the second approach [ToricLocalSheets.lean](Schinzel/ToricLocalSheets.lean) derives this estimate without an intersection pairing. Put $Y=X^B(1+t)$ and lift two coprime central factors in the parameter $t$. A sheet through the corner lies on one of these factors. Three local assertions suffice.
+[ToricLocalSheets.lean](Schinzel/ToricLocalSheets.lean) derives this estimate without an intersection pairing. Put $Y=X^B(1+t)$ and lift two coprime central factors in the parameter $t$. A sheet through the corner lies on one of these factors. Three local assertions suffice.
 
-| Hypothesis of `theoremA_of_local_splitting` | What it asks |
+| Local result | What it gives |
 | --- | --- |
 | [`GeometricBranch`](Schinzel/ToricSplittingCriterion.lean) | An irreducible monic equation of degree at least three over the two-variable complete local ring, with normal-crossing discriminant and no simple residual root, has one root after a power substitution. |
 | [`TwoEndSplitting`](Schinzel/ToricLocalSplitting.lean) | When the derivative resultant retains its support in the longitudinal variable upon setting $t=0$, the roots split locally with regular coefficients at zero and a common pole bound at infinity. |
 | [`CrossingSplitting`](Schinzel/ToricMovingSplit.lean) | At a transverse intersection there is a local coordinate change preserving $t$ in which the roots split with integral coefficients. |
 
-The [local proof guide](LOCAL-SPLITTING.md) explains the mathematical deductions from Abhyankar–Jung. These three inputs remain hypotheses in Lean. [IntermediateIrreducibleAJ.lean](Schinzel/IntermediateIrreducibleAJ.lean) handles reduction to irreducible factors, degree two and simple residual roots. [IntermediateKummerRoot.lean](Schinzel/IntermediateKummerRoot.lean) also handles $Z^d-a$ for every $d\ge2$.
-
-From these hypotheses, [ToricPointwise.lean](Schinzel/ToricPointwise.lean) proves that only contacts can contribute to the denominator. [ToricSheetDenominator.lean](Schinzel/ToricSheetDenominator.lean) clears the first $R$ transverse coefficients by $f^{2R}$, with numerator degrees at most $c+2R\deg f$. If the contact divisor were too small, [ToricApproximation.lean](Schinzel/ToricApproximation.lean) would produce a nonzero auxiliary polynomial of degree less than $d$ in the integral generator and high transverse order on the sheet. [ToricGraphGap.lean](Schinzel/ToricGraphGap.lean) transfers this vanishing to the corner, forcing the order of a nonzero eliminant to exceed its degree. This proves the factor $128d^5$ in the estimate.
+[ToricAbhyankar.lean](Schinzel/ToricAbhyankar.lean) combines the three results over the tower of ground fields. [ToricPointwise.lean](Schinzel/ToricPointwise.lean) proves that only contacts can contribute to the denominator. [ToricSheetDenominator.lean](Schinzel/ToricSheetDenominator.lean) clears the first $R$ transverse coefficients by $f^{2R}$, with numerator degrees at most $c+2R\deg f$. If the contact divisor were too small, [ToricApproximation.lean](Schinzel/ToricApproximation.lean) would produce a nonzero auxiliary polynomial of degree less than $d$ in the integral generator and high transverse order on the sheet. [ToricGraphGap.lean](Schinzel/ToricGraphGap.lean) transfers this vanishing to the corner, forcing the order of a nonzero eliminant to exceed its degree. This proves the factor $128d^5$ in the estimate.
 
 ### From the surface estimate to the required sections
 
@@ -388,7 +393,7 @@ Here is a global proof of the comparison in Section 4.1. Choose an integral mult
 
 1. [CoverCriterion.lean](Schinzel/CoverCriterion.lean) shows that the cover estimates force every irreducible factor to have more than half the total degree. This rules out both distinct factors and repeated factors.
 2. [Capelli.lean](Schinzel/Capelli.lean), [Binomial.lean](Schinzel/Binomial.lean) and [PowerTest.lean](Schinzel/PowerTest.lean) prove the prime and quartic tests for the substitution $T\mapsto T^g$. The proof includes the exceptional case $-4z^4$.
-3. [SmallPowers.lean](Schinzel/SmallPowers.lean) proves that a fixed irreducible nontorsion equation with nonzero constant term admits a finite cutoff for these tests. For a fixed full-rank equation and its varying irreducible line cores, [Uniformity.lean](Schinzel/Uniformity.lean) supplies a common cutoff. Deriving the actual geometric cover estimates is a separate problem. [CorePower.lean](Schinzel/CorePower.lean) proves that removing torsion commutes, up to a unit, with every nonzero signed power substitution.
+3. [SmallPowers.lean](Schinzel/SmallPowers.lean) proves that a fixed irreducible nontorsion equation with nonzero constant term admits a finite cutoff for these tests. For a fixed full-rank equation and its varying irreducible line cores, [Uniformity.lean](Schinzel/Uniformity.lean) supplies a common cutoff. This alternative reduction is independent of the surface proof used here. [CorePower.lean](Schinzel/CorePower.lean) proves that removing torsion commutes, up to a unit, with every nonzero signed power substitution.
 
 ## Arithmetic and analytic parts of the proof
 
@@ -422,19 +427,17 @@ Here is a global proof of the comparison in Section 4.1. Choose an integral mult
 * **Section 4.7.** [GridConvolutionPhase.lean](Schinzel/GridConvolutionPhase.lean) corrects the fractional shift using a finite de la Vallée Poussin multiplier. Its operator norm is at most two and its support lies within radius $3P$ of zero. Summing the error over a period avoids a pointwise approximation assumption at the cut. [GridWeighted.lean](Schinzel/GridWeighted.lean) compares the input and output weights by integrating their level sets.
 
   [GridRoundedSheets.lean](Schinzel/GridRoundedSheets.lean) proves both frequency estimates, including the window across zero. [GridSheetConclusion.lean](Schinzel/GridSheetConclusion.lean) gives the asymptotic degree estimate and a finite criterion excluding a factor of half the total degree or less. [PlaneDiscriminant.lean](Schinzel/PlaneDiscriminant.lean) combines these estimates for the actual divisor. [PlaneSmallErrors.lean](Schinzel/PlaneSmallErrors.lean) controls the errors by the loss in the discriminant. [PlaneAsymptotic.lean](Schinzel/PlaneAsymptotic.lean) uses the order cutoff from [IndexedOrder.lean](Schinzel/IndexedOrder.lean) to obtain the asymptotic theorem above.
-* **Higher dimensions.** The [surface estimate](#the-remaining-surface-estimate) or the [local hypotheses](#reduction-to-local-splitting) suffice for the linked theorem.
+* **Higher dimensions.** The [local splitting argument](#local-splitting) establishes the [surface estimate](#the-surface-estimate) required by the linked theorem.
 
 ## Reproduce the checks
 
-The main build checks the Schinzel modules. To include the external Witt proofs, run the additional [Witt verification](scripts/witt-link/README.md) after the main build. Both verification paths reject axioms outside the standard three.
-
-With [elan](https://github.com/leanprover/elan) and Git installed, run the following from the repository root on Linux or with Bash 4 or later.
+On Linux, install [elan](https://github.com/leanprover/elan), Git, Bash, a C++17 compiler, curl, zstd and GNU coreutils. From the repository root run
 
 ```bash
 bash scripts/verify.sh
 ```
 
-The script downloads the required mathlib cache, builds the library and runs the audit. The Lean toolchain and mathlib revision are pinned in [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json). To repeat the last two steps after downloading the dependencies, run
+This is also the command used by GitHub Actions. It downloads the required mathlib cache, builds the library, runs the audit and checks [the linked proof](scripts/witt-link/README.md), including the digest of the upstream export. The Lean toolchain and mathlib revision are pinned in [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json). Use `bash scripts/verify.sh --library-only` to skip the ABC export. After fetching the dependencies one can repeat the library checks with
 
 ```bash
 lake build Schinzel
@@ -452,13 +455,13 @@ LEAN_NUM_THREADS=1 lake env lean --run scripts/Replay.lean
 
 [Replay.lean](scripts/Replay.lean) reads the project modules and replays them against their external imports using Lean’s own kernel. It does not independently recheck mathlib.
 
-For an independent kernel check of the library after building, run
+For an independent kernel check of the library **and Theorem A**, run the following after the complete verification.
 
 ```bash
-bash scripts/nanoda.sh
+bash scripts/witt-link/nanoda.sh
 ```
 
-[The script](scripts/nanoda.sh) uses Python 3 and the compiler and Nanoda binary bundled with the pinned Linux Lean toolchain. [Export.lean](scripts/Export.lean) selects declarations by project module and includes their transitive dependencies, including the mathlib proofs used. Compiler-generated unsafe or partial runtime declarations are listed separately and omitted from the proof export. The temporary export requires about a gigabyte of space. Nanoda rejects axioms outside the same three-name list. This checks the exported proof terms. The mathematical interpretation of the definitions and the hypotheses of the conditional results still require review.
+[The script](scripts/witt-link/nanoda.sh) uses the compiler and Nanoda binary bundled with the pinned Linux Lean toolchain. [Export.lean](scripts/Export.lean) selects declarations by project module and includes their transitive dependencies, including the mathlib proofs used. Compiler-generated unsafe or partial runtime declarations are listed separately and omitted from the proof export. The temporary export requires about a gigabyte of space. Nanoda rejects axioms outside the same three-name list. This checks the exported proof terms. The scope of the formal guarantee is the Lean statement. The exposition in the manuscript and its correspondence with the Lean definitions remain matters for mathematical review.
 
 ## Manuscript
 

@@ -52,10 +52,10 @@ private def replay (out : System.FilePath) : IO Unit := do
 
 /-- Inspect the complete dependency graph, independently of the cache used
 by `#print axioms`. Reject missing constants as well as extra axioms. -/
-private def audit : IO Unit := do
+private def audit (mainOnly : Bool) : IO Unit := do
   let env ← importModules #[{module := `LinkedWitt}] {}
   let permitted := [`propext, `Classical.choice, `Quot.sound]
-  let mut todo := [
+  let mut todo := if mainOnly then [`Schinzel.theoremA] else [
     `Schinzel.Witt.LineAtlas.affineVanishing,
     `Schinzel.Witt.LineAtlas.asymmetric_height_unconditional,
     `Schinzel.Witt.LineAtlas.critical_loss_unconditional,
@@ -65,6 +65,8 @@ private def audit : IO Unit := do
     `Schinzel.rational_ramification,
     `Schinzel.root_discriminant_lower_bound,
     `Schinzel.theoremA_two,
+    `Schinzel.theoremA,
+    `Schinzel.schinzel_factorization,
     `Schinzel.theoremA_of_surface_contacts,
     `Schinzel.theoremA_of_local_splitting,
     `Schinzel.theoremA_support_rank_le_two,
@@ -86,12 +88,16 @@ private def audit : IO Unit := do
     todo := ci.getUsedConstantsAsSet.toList ++ todo
   for n in roots do
     unless seen.contains n do throw <| IO.userError s!"Unused upstream theorem: {n}"
-  IO.println s!"Checked {seen.toList.length} dependencies. Axioms: {axioms.toList}"
+  if mainOnly then
+    for n in [`Schinzel.Toric.abhyankar_jung, `Schinzel.surfaceBounds] do
+      unless seen.contains n do throw <| IO.userError s!"Missing geometric theorem: {n}"
+  let label := if mainOnly then "Schinzel.theoremA" else "Linked endpoints"
+  IO.println s!"{label}: checked {seen.toList.length} dependencies. Axioms: {axioms.toList}"
 
 def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
   match args with
   | ["list"] => listNames
   | ["replay", out] => replay out
-  | ["audit"] => audit
+  | ["audit"] => audit true *> audit false
   | _ => throw <| IO.userError "Usage: WittLink {list | replay FILE | audit}"
