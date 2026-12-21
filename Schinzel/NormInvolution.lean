@@ -1,0 +1,125 @@
+module
+
+public import Schinzel.NormCriterion
+
+@[expose] public section
+
+/-!
+# Involutions of the coefficient field
+
+If the coefficient ratios generate K, an embedding carrying the inverse
+equation to an associate of the original one already takes values in K.
+Indeed it acts on coefficient ratios by a single reflection of the
+exponent lattice. Applying the reflection twice fixes every generator.
+-/
+
+noncomputable section
+namespace Schinzel
+open AddMonoidAlgebra Matrix
+open scoped Matrix
+
+variable {K : Type*} [Field K] {n : ℕ} {F : Laurent K n}
+
+theorem mirror_coeff (F : Laurent K n) (v : Vec n) :
+    (mirror F).coeff v = F.coeff (-v) := by
+  induction F using AddMonoidAlgebra.induction_linear with
+  | zero => simp
+  | add _ _ h k => simp only [map_add, coeff_add, Finsupp.add_apply, h, k]
+  | single w r =>
+    rw [mirror, pull_single, vecMul_neg, vecMul_one, coeff_single, coeff_single,
+      Finsupp.single_apply, Finsupp.single_apply]
+    simp only [neg_eq_iff_eq_neg]
+
+variable [NumberField K]
+
+private theorem reflected_ratios (σ : K →ₐ[ℚ] AlgebraicClosure K)
+    (ha : Associated (geometric F) (mapRingHom (Vec n) σ.toRingHom (mirror F))) :
+    ∃ d : Vec n, ∀ v w : Vec n, σ (F.coeff v / F.coeff w) =
+      algebraMap K (AlgebraicClosure K) (F.coeff (d - v) / F.coeff (d - w)) := by
+  obtain ⟨d,c,hc,he⟩ := associated_single ha
+  have key (v : Vec n) : σ (F.coeff v) =
+      c * algebraMap K (AlgebraicClosure K) (F.coeff (-d - v)) := by
+    have h := congrArg (fun P : Laurent (AlgebraicClosure K) n => P.coeff (-v)) he
+    rw [coeff_mapRingHom, mirror_coeff, neg_neg, coeff_single_mul_apply, geometric_coeff] at h
+    exact h
+  refine ⟨-d, fun v w => ?_⟩
+  rw [map_div₀, map_div₀, key, key, mul_div_mul_left _ _ hc]
+
+/-- The relations σ x = ι y and σ y = ι x, with ι the given inclusion
+of K, are preserved under addition and multiplication of pairs. -/
+private theorem reflected_involution (σ : K →ₐ[ℚ] AlgebraicClosure K)
+    (ha : Associated (geometric F) (mapRingHom (Vec n) σ.toRingHom (mirror F)))
+    (hr : Algebra.adjoin ℚ (Set.range fun p : Vec n × Vec n =>
+      F.coeff p.1 / F.coeff p.2) = ⊤) :
+    ∃ τ : K ≃+* K, Function.Involutive τ ∧
+      ∀ x : K, σ x = algebraMap K (AlgebraicClosure K) (τ x) := by
+  let ι := IsScalarTower.toAlgHom ℚ K (AlgebraicClosure K)
+  obtain ⟨d,hd⟩ := reflected_ratios σ ha
+  have h (x : K) : ∃ y : K, σ x = ι y ∧ σ y = ι x := by
+    have hx : x ∈ Algebra.adjoin ℚ (Set.range fun p : Vec n × Vec n =>
+        F.coeff p.1 / F.coeff p.2) := by rw [hr]; trivial
+    refine Algebra.adjoin_induction
+      (p := fun x _ => ∃ y : K, σ x = ι y ∧ σ y = ι x) ?_ ?_ ?_ ?_ hx
+    · rintro _ ⟨⟨v,w⟩,rfl⟩
+      refine ⟨_,hd v w,?_⟩
+      rw [hd,sub_sub_cancel,sub_sub_cancel]
+      rfl
+    · intro r
+      exact ⟨algebraMap ℚ K r, (σ.commutes r).trans (ι.commutes r).symm,
+        (σ.commutes r).trans (ι.commutes r).symm⟩
+    · rintro a b _ _ ⟨u,h₁,h₂⟩ ⟨v,h₃,h₄⟩
+      exact ⟨u+v, by rw [map_add,h₁,h₃,map_add], by rw [map_add,h₂,h₄,map_add]⟩
+    · rintro a b _ _ ⟨u,h₁,h₂⟩ ⟨v,h₃,h₄⟩
+      exact ⟨u*v, by rw [map_mul,h₁,h₃,map_mul], by rw [map_mul,h₂,h₄,map_mul]⟩
+  choose f hf hf' using h
+  have hi : Function.Involutive f := fun x => ι.injective ((hf _).symm.trans (hf' x))
+  have hm (x y) : f (x*y) = f x * f y := by
+    apply ι.injective
+    change ι (f (x*y)) = ι (f x * f y)
+    rw [← hf, map_mul, map_mul, ← hf, ← hf]
+  have hs (x y) : f (x+y) = f x + f y := by
+    apply ι.injective
+    change ι (f (x+y)) = ι (f x + f y)
+    rw [← hf, map_add, map_add, ← hf, ← hf]
+  exact ⟨⟨⟨f,f,hi,hi⟩,hm,hs⟩,hi,hf⟩
+
+/-- For absolutely irreducible equations over their coefficient field,
+a common component with the inverse norm forces an involution of the
+coefficient field, possibly the identity. -/
+theorem involution_of_inverse_norm (hf : Irreducible (geometric F))
+    (hr : Algebra.adjoin ℚ (Set.range fun p : Vec n × Vec n =>
+      F.coeff p.1 / F.coeff p.2) = ⊤)
+    (hd : F ∣ mapRingHom (Vec n) (algebraMap ℚ K) (rationalNorm (mirror F))) :
+    ∃ τ : K ≃+* K, Function.Involutive τ ∧ Associated F (starMirror τ F) := by
+  obtain ⟨σ,ha⟩ := exists_reflected_embedding hf hd
+  obtain ⟨τ,hi,ht⟩ := reflected_involution σ ha hr
+  refine ⟨τ,hi,(geometric_associated_iff F _).mp ?_⟩
+  have he : geometric (starMirror τ F) = mapRingHom (Vec n) σ.toRingHom (mirror F) := by
+    ext v
+    rw [geometric_coeff, starMirror, RingHom.comp_apply, coeff_mapRingHom, coeff_mapRingHom]
+    exact (ht _).symm
+  rwa [he]
+
+theorem NormDisjoint.of_no_involution (hf : Irreducible (geometric F))
+    (hr : Algebra.adjoin ℚ (Set.range fun p : Vec n × Vec n =>
+      F.coeff p.1 / F.coeff p.2) = ⊤)
+    (hs : ∀ τ : K ≃+* K, Function.Involutive τ → ¬Associated F (starMirror τ F)) :
+    NormDisjoint F := by
+  refine ⟨norm_simple_of_ratios hf hr, fun hd => ?_⟩
+  obtain ⟨τ,hi,ha⟩ := involution_of_inverse_norm hf hr hd
+  exact hs τ hi ha
+
+/-- Theorem A for absolutely irreducible plane equations defined over
+the field generated by their coefficient ratios, provided no involution
+identifies the equation with its reciprocal. -/
+theorem theoremA_plane_of_no_involution {P : Laurent K 2}
+    (hp : Irreducible (geometric P)) (hf : FullRank P)
+    (hr : Algebra.adjoin ℚ (Set.range fun p : Vec 2 × Vec 2 =>
+      P.coeff p.1 / P.coeff p.2) = ⊤)
+    (hs : ∀ τ : K ≃+* K, Function.Involutive τ → ¬Associated P (starMirror τ P)) :
+    Conclusion P := by
+  have hi := irreducible_of_geometric hp
+  exact theoremA_plane_normDisjoint hi (hf.nonTorsion le_rfl hi)
+    (NormDisjoint.of_no_involution hp hr hs)
+
+end Schinzel

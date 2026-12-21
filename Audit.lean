@@ -54,6 +54,41 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.theoremA_all_iff_lines
 #print axioms Schinzel.theoremA_all_iff_primitive_and_torsion
 
+#print axioms Schinzel.integral_cutoff
+#print axioms Schinzel.large_prime_shape
+#print axioms Schinzel.torsion_bound_of_not_absolute
+#print axioms Schinzel.prod_embeddings_eq_relative
+#print axioms Schinzel.normPolynomial_bound
+#print axioms Schinzel.norm_power_root
+#print axioms Schinzel.integral_eval_div_prime
+#print axioms Schinzel.sparse_norm_bound
+#print axioms Schinzel.uniform_core_prime_bound
+#print axioms Schinzel.uniform_root_bound
+#print axioms Schinzel.lineTheorem_iff_primitive
+#print axioms Schinzel.theoremA_of_primitive
+#print axioms Schinzel.theoremA_all_iff_primitive
+#print axioms Schinzel.theoremA_iff_primitive_ranks
+#print axioms Schinzel.theoremA_iff_primitive_stability
+#print axioms Schinzel.theoremA_iff_primitive_factorization
+#print axioms Schinzel.TheoremA.lower
+#print axioms Schinzel.stableAlong_extend_iff
+#print axioms Schinzel.primitive_lifts
+#print axioms Schinzel.theoremA_plane_iff_primitive
+#print axioms Schinzel.theoremA_plane_nonreciprocal
+#print axioms Schinzel.theoremA_plane_cm_nonreciprocal
+#print axioms Schinzel.theoremA_plane_normDisjoint
+#print axioms Schinzel.theoremA_plane_of_ratios
+#print axioms Schinzel.theoremA_plane_of_no_involution
+#print axioms Schinzel.FlipLines.dominant_factor
+#print axioms Schinzel.FlipLines.short_criterion
+#print axioms Schinzel.theoremA_all_iff_no_short
+#print axioms Schinzel.theoremA_plane_iff_primitive_norm
+#print axioms Schinzel.theoremA_plane_cm_iff_primitive_reciprocal
+#print axioms Schinzel.theoremA_plane_iff_primitive_reciprocal
+#print axioms Schinzel.exists_trace_associate
+#print axioms Schinzel.trace_test
+#print axioms Schinzel.theoremA_plane_iff_trace
+
 open Lean in
 run_cmd do
   let env ← getEnv
