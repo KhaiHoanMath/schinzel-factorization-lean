@@ -233,6 +233,7 @@ public import Schinzel.GenericIrreducibility
 public import Schinzel.GeometricComplement
 public import Schinzel.GeometricLines
 public import Schinzel.GeometricOrbit
+public import Schinzel.GeometricSections
 public import Schinzel.Grid
 public import Schinzel.GridAssigned
 public import Schinzel.GridComparison
@@ -315,6 +316,8 @@ public import Schinzel.JetFrobenius
 public import Schinzel.Lattice
 public import Schinzel.Laurent
 public import Schinzel.LiftPattern
+public import Schinzel.LineNorm
+public import Schinzel.LineRamification
 public import Schinzel.LineScaling
 public import Schinzel.LogCommon
 public import Schinzel.LogDescent
@@ -404,6 +407,7 @@ public import Schinzel.RankOne
 public import Schinzel.RankOneLaurent
 public import Schinzel.RatioDescent
 public import Schinzel.RatioMatrix
+public import Schinzel.RationalRamification
 public import Schinzel.RealFlip
 public import Schinzel.ReciprocalDegree
 public import Schinzel.ReciprocalEnds
@@ -416,11 +420,20 @@ public import Schinzel.Reduction
 public import Schinzel.RelationBinomial
 public import Schinzel.RelationDegree
 public import Schinzel.RelativeAssociated
+public import Schinzel.RelativeBounded
+public import Schinzel.RelativeCancellation
+public import Schinzel.RelativeClasses
+public import Schinzel.RelativeComparison
+public import Schinzel.RelativeContent
+public import Schinzel.RelativeCoprime
 public import Schinzel.RelativeGauss
+public import Schinzel.RelativeIndex
 public import Schinzel.RelativeIntegral
 public import Schinzel.RelativeIntegralBasis
+public import Schinzel.RelativeNorm
 public import Schinzel.RelativePrimitive
 public import Schinzel.RelativeRational
+public import Schinzel.RelativeTower
 public import Schinzel.RelativeTrace
 public import Schinzel.RelativeTruncation
 public import Schinzel.RootClusters
@@ -430,6 +443,7 @@ public import Schinzel.RootGauss
 public import Schinzel.RootHeightExponent
 public import Schinzel.RootIntersection
 public import Schinzel.RootNorm
+public import Schinzel.RootTower
 public import Schinzel.RowBound
 public import Schinzel.Saturate
 public import Schinzel.SaturatedGcd

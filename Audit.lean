@@ -283,6 +283,23 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.BinaryRamification.discriminants
 #print axioms Schinzel.theoremA_rational_plane_of_ramification
 
+#print axioms Schinzel.gauss_content
+#print axioms Schinzel.coprime_content
+#print axioms Schinzel.coprime_absNorm
+#print axioms Schinzel.relative_index
+#print axioms Schinzel.relative_log_index
+#print axioms Schinzel.relative_root_discriminant_le
+#print axioms Schinzel.discr_tower_family
+#print axioms Schinzel.log_rootDiscr_mono
+#print axioms Schinzel.rational_equation
+#print axioms Schinzel.lineRamification_of_rational
+#print axioms Schinzel.LineRamification.discriminants
+#print axioms Schinzel.theoremA_plane_of_ramification
+#print axioms Schinzel.theoremA_plane_of_rational_ramification
+#print axioms Schinzel.geometricSections_plane
+#print axioms Schinzel.GeometricSections.sections
+#print axioms Schinzel.theoremA_of_ramification_and_sections
+
 open Lean in
 run_cmd do
   let env ← getEnv
