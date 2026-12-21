@@ -23,6 +23,7 @@ public import Schinzel.EisensteinLine
 public import Schinzel.EisensteinPoly
 public import Schinzel.EisensteinRule
 public import Schinzel.EndRatio
+public import Schinzel.Equivalence
 public import Schinzel.Extend
 public import Schinzel.FactorCount
 public import Schinzel.FactorExistence

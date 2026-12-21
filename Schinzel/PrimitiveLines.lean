@@ -131,4 +131,3 @@ theorem theoremA_of_primitive_tests
   theoremA_of_lines_only fun r hr h' => (h r hr h').line (by omega)
 
 end Schinzel
-

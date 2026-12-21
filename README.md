@@ -32,7 +32,7 @@ In [Specialization.lean](Schinzel/Specialization.lean), `Induces F a U b l` uses
 
 ### Eisenstein primes at the vertices
 
-Suppose $F$ has integral coefficients and full affine rank $n\ge 2$. For each vertex $v$ of its Newton polytope, suppose there is a prime $p_v$ which misses the coefficient at $v$, divides every other coefficient, and divides each other vertex coefficient to order exactly one. For example, $15+10X+6Y$ satisfies these conditions with the primes $2,3,5$.
+Suppose $F$ has integral coefficients and full affine rank $n\ge 2$. For each vertex $v$ of its Newton polytope, suppose there is a prime $p_v$ which does not divide the coefficient at $v$, divides every other coefficient, and divides each other vertex coefficient to order exactly one. For example, $15+10X+6Y$ satisfies these conditions with the primes $2,3,5$.
 
 [EisensteinRule.lean](Schinzel/EisensteinRule.lean) proves `theoremA_of_vertex_eisenstein` over $\mathbb Q$, including irreducibility of $F$ and the finite rule for **every** positive modulus. Indeed, on a line with distinct exponents, the extreme terms come from vertices. After a monomial shift, the prime attached to the leading term gives Eisenstein's criterion. [GenericIrreducibility.lean](Schinzel/GenericIrreducibility.lean) explains why this also controls every nonsingular pullback.
 
@@ -49,6 +49,8 @@ theorem theoremA_of_lines_only
 ```
 
 For a full-rank irreducible $J$, `LineTheorem` asks that $J_b^\circ$ be irreducible outside finitely many proper rational hyperplanes whenever $J$ stays irreducible under every nonsingular pullback whose column lattice contains $b$. The exceptional hyperplanes may depend on $J$. [StableResidue.lean](Schinzel/StableResidue.lean) reduces the latter stability test to a single isogeny per residue class. The proof no longer assumes either `ComponentDescription` or `CommonZeros`. The older reductions remain available.
+
+[Equivalence.lean](Schinzel/Equivalence.lean) proves the converse. For an irreducible full-rank equation in dimension at least two, `FullRank.nonTorsion` supplies the nontorsion hypothesis. On a stable line any source factorization in Theorem A has just one entry, so the target is irreducible. Thus, for each number field, the assertion in all dimensions is equivalent to the stable-line assertion in all ranks at least two. This equivalence pinpoints the outstanding problem.
 
 ### The second Smith invariant
 
@@ -88,7 +90,7 @@ The common-zero assertion in dimension two is unconditional over any field. [Tow
 1. **Primitive directions.** For each fixed full-rank irreducible $J$, the nontorsion part is irreducible on every sufficiently general stable line whose coordinates have gcd one.
 2. **Uniform prime bound in the torsion-ratio case.** Write the nontorsion part on such a line as an irreducible ordinary polynomial $f$ with nonzero constant coefficient, up to a Laurent unit. Suppose the quotient of its constant and leading coefficients is a root of unity. If a root $\alpha$ of $f$ is a $p$-th power in $K(\alpha)$ for a prime $p$, bound $p$ in terms of $J$ and $K$ alone, outside a fixed exceptional set.
 
-Both statements remain open in general. [PrimitiveLines.lean](Schinzel/PrimitiveLines.lean) absorbs any fixed scale into the Laurent equation and proves that the full line assertion would force each obstructing prime to divide $d_2$. [LineScaling.lean](Schinzel/LineScaling.lean) proves the prime and quartic reduction. When the endpoint quotient has infinite order, the uniform bound is proved in `uniform_of_nontorsion_ratio`. Indeed, [EndRatio.lean](Schinzel/EndRatio.lean) shows that removal of the torsion part changes the quotient by a root of unity, and [RootNorm.lean](Schinzel/RootNorm.lean) takes norms down to the fixed ground field.
+The theorem `theoremA_all_iff_primitive_and_torsion` combines this splitting with the converse above. Both statements remain open in general. [PrimitiveLines.lean](Schinzel/PrimitiveLines.lean) absorbs any fixed scale into the Laurent equation and proves that the full line assertion would force each obstructing prime to divide $d_2$. [LineScaling.lean](Schinzel/LineScaling.lean) proves the prime and quartic reduction. When the endpoint quotient has infinite order, the uniform bound is proved in `uniform_of_nontorsion_ratio`. Indeed, [EndRatio.lean](Schinzel/EndRatio.lean) shows that removal of the torsion part changes the quotient by a root of unity, and [RootNorm.lean](Schinzel/RootNorm.lean) takes norms down to the fixed ground field.
 
 [StripTest.lean](Schinzel/StripTest.lean) counts forbidden strips in a prescribed residue class. [TransferRelations.lean](Schinzel/TransferRelations.lean) proves the two transfers of short relations through rectangular matrices and estimates the norm after removal of the common coordinate divisor. These are steps in the rank induction of §7.5.
 

@@ -38,4 +38,3 @@ theorem theoremA_of_vertex_eisenstein (hn : 2 ≤ n) (hr : FullRank (rational F)
     fun _ he => finite_rule_of_irreducible_spec hn hr hi he⟩
 
 end Schinzel
-

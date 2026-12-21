@@ -100,4 +100,3 @@ theorem finite_stable_factors (hn : 2 ≤ n) (hf : Irreducible F) (hr : FullRank
   exact ⟨heq, b, ha c (Finset.mem_univ _) heq b hb⟩
 
 end Schinzel
-

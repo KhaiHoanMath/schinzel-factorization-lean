@@ -100,4 +100,3 @@ theorem theoremA_of_primitive_and_torsion
     (lineTheorem_iff_primitive_and_torsion h2).mpr ⟨hl r h2 hr, ht r h2 hr⟩
 
 end Schinzel
-

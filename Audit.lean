@@ -50,6 +50,10 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.lineTheorem_iff_primitive_and_torsion
 #print axioms Schinzel.theoremA_of_primitive_and_torsion
 
+#print axioms Schinzel.FullRank.nonTorsion
+#print axioms Schinzel.theoremA_all_iff_lines
+#print axioms Schinzel.theoremA_all_iff_primitive_and_torsion
+
 open Lean in
 run_cmd do
   let env ← getEnv

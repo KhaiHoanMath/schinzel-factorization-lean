@@ -46,4 +46,3 @@ theorem theoremA_of_covers_only
   theoremA_of_lines_only fun r h2 hr => (hc r h2 hr).line
 
 end Schinzel
-

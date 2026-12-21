@@ -117,4 +117,3 @@ theorem conclusion_of_irreducible_spec (hn : 2 ≤ n) (hr : FullRank F)
       (Smith.uniform_list_second.{_,0,0} (F := F) hn hs).1⟩
 
 end Schinzel
-
