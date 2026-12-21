@@ -68,13 +68,13 @@ theorem binaryShift_coeff_of_mem (ha : ∀ v ∈ P.coeff.support, a ≤ v)
     ((binaryShift P a).coeff (v 0 - a 0).toNat).coeff (v 1 - a 1).toNat = P.coeff v := by
   rw [binaryShift_coeff ha, binary_recover (ha v hv)]
 
-/-- A full-rank Laurent polynomial admits an associated polynomial in
+/-- Any nonzero Laurent polynomial admits an associated polynomial in
 two variables with no coordinate factor and with the same width bounds. -/
-theorem binary_normalize (hr : FullRank P) (hp : P ≠ 0) {L N : ℕ}
+theorem binary_normalize_bounds (hp : P ≠ 0) {L N : ℕ}
     (h : ∀ v ∈ P.coeff.support, ∀ w ∈ P.coeff.support,
       (v 0 - w 0).natAbs ≤ N ∧ (v 1 - w 1).natAbs ≤ L) :
     ∃ F : Polynomial (K[X]), Associated (bivariateLaurent F) P ∧ F.coeff 0 ≠ 0 ∧
-      ¬ C X ∣ F ∧ 0 < F.natDegree ∧ F.natDegree ≤ N ∧ ∀ i, (F.coeff i).natDegree ≤ L := by
+      ¬ C X ∣ F ∧ (FullRank P → 0 < F.natDegree) ∧ F.natDegree ≤ N ∧ ∀ i, (F.coeff i).natDegree ≤ L := by
   have hne := Finsupp.support_nonempty_iff.mpr (AddMonoidAlgebra.coeff_eq_zero.not.mpr hp)
   obtain ⟨s, hs, hsmin⟩ := Finset.exists_min_image _ (fun v : Vec 2 => v 0) hne
   obtain ⟨t, ht, htmin⟩ := Finset.exists_min_image _ (fun v : Vec 2 => v 1) hne
@@ -108,7 +108,8 @@ theorem binary_normalize (hr : FullRank P) (hp : P ≠ 0) {L N : ℕ}
     have h₀ := hc t ht
     rw [sub_self, Int.toNat_zero] at h₀
     exact h₀ (X_dvd_iff.mp ((C_dvd_iff_dvd_coeff _ _).mp hd _))
-  · let ℓ : Vec 2 →+ ℤ := ⟨⟨fun v => v 0, rfl⟩, fun _ _ => rfl⟩
+  · intro hr
+    let ℓ : Vec 2 →+ ℤ := ⟨⟨fun v => v 0, rfl⟩, fun _ _ => rfl⟩
     have hℓ : ℓ ≠ 0 := fun he => one_ne_zero (DFunLike.congr_fun he ![1, 0])
     obtain ⟨v, hv, w, hw, hvw⟩ := hr ℓ hℓ
     by_contra! hzero
@@ -128,5 +129,15 @@ theorem binary_normalize (hr : FullRank P) (hp : P ≠ 0) {L N : ℕ}
     apply natDegree_le_iff_coeff_eq_zero.mpr
     intro j hj
     exact by_contra fun hn => hj.not_ge (hbox i j hn).2
+
+/-- A full-rank Laurent polynomial admits an associated polynomial in
+two variables with no coordinate factor and with the same width bounds. -/
+theorem binary_normalize (hr : FullRank P) (hp : P ≠ 0) {L N : ℕ}
+    (h : ∀ v ∈ P.coeff.support, ∀ w ∈ P.coeff.support,
+      (v 0 - w 0).natAbs ≤ N ∧ (v 1 - w 1).natAbs ≤ L) :
+    ∃ F : Polynomial (K[X]), Associated (bivariateLaurent F) P ∧ F.coeff 0 ≠ 0 ∧
+      ¬ C X ∣ F ∧ 0 < F.natDegree ∧ F.natDegree ≤ N ∧ ∀ i, (F.coeff i).natDegree ≤ L := by
+  obtain ⟨F,he,h0,hx,hd,hb,hw⟩ := binary_normalize_bounds hp h
+  exact ⟨F,he,h0,hx,hd hr,hb,hw⟩
 
 end Schinzel

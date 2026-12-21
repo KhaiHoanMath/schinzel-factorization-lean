@@ -30,7 +30,7 @@ by the definitions.
 -/
 notation "𝔽̄_[" p "]" => AlgebraicClosure (ZMod p)
 namespace MvPolynomial
-variable (R : Type*) [CommSemiring R] {σ M : Type*} [AddCommMonoid M] [PartialOrder M]
+variable {σ M : Type*} (R : Type*) [CommSemiring R] [AddCommMonoid M] [PartialOrder M]
 /-- The polynomials of weighted degree at most `c`: all their monomials have weight at most `c`, for
 the weights `w` of the variables. -/
 noncomputable def weightLE (w : σ → M) (c : M) : Submodule R (MvPolynomial σ R) :=
@@ -382,7 +382,7 @@ end Size
 
 namespace WittVanishing.Atlas
 open Size
-variable {A ι δ : Type} [CommRing A] (𝒜 : Atlas A ι δ) {Y : ℕ}
+variable {A : Type} [CommRing A] {ι δ : Type} {Y : ℕ} (𝒜 : Atlas A ι δ)
 
 open Fintype in
 /-- The width: the numbers of inverted polynomials, variables and families, plus `2`, plus for each

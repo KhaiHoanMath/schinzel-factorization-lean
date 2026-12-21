@@ -300,6 +300,37 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.GeometricSections.sections
 #print axioms Schinzel.theoremA_of_ramification_and_sections
 
+#print axioms Schinzel.cover_irreducible_of_fraction
+#print axioms Schinzel.LineDiscriminants.degree
+#print axioms Schinzel.GenericSections.geometric
+#print axioms Schinzel.chartPull_factor_radius
+#print axioms Schinzel.section_equations
+#print axioms Schinzel.uniform_section
+#print axioms Schinzel.FullRank.section_factor
+#print axioms Schinzel.ToricBertiniBound.cyclic
+#print axioms Schinzel.theoremA_of_ramification_bertini_intermediate
+#print axioms Schinzel.Visible.not_dvd_power_pull
+#print axioms Schinzel.FiniteContact.sum_simple
+#print axioms Schinzel.FiniteContact.sum_good
+#print axioms Schinzel.FiniteJet.primitive_jet
+#print axioms Schinzel.RamHeight.outside_regular_le_three
+#print axioms Schinzel.Arch.exponentialSum_zero_count
+
+#print axioms Schinzel.ToricBertiniBound.restrict
+#print axioms Schinzel.toricBertiniBound_two
+#print axioms Schinzel.test_primes
+#print axioms Schinzel.test_detects
+#print axioms Schinzel.strongSectionLines_of_primitive
+#print axioms Schinzel.LineDiscriminants.strongPrimitiveLines
+#print axioms Schinzel.stable_sections_of_lines
+#print axioms Schinzel.stable_lines_of_strong
+#print axioms Schinzel.intermediateFactors_of_ramification_bertini
+#print axioms Schinzel.theoremA_of_ramification_bertini
+#print axioms Schinzel.Ramification.root_discr_of_contacts
+#print axioms Schinzel.rationalRamification_of_budget
+#print axioms Schinzel.rationalRamification_of_common_losses
+#print axioms Schinzel.Witt.LineAtlas.total_critical_loss_isLittleO
+
 open Lean in
 run_cmd do
   let env ← getEnv

@@ -77,10 +77,14 @@ theorem valueGroupStep_finite_pos (v : HeightOneSpectrum (𝓞 K)) : 0 < (finite
 infinite place it is `|σ x|` for a complex embedding `σ`. At a prime above `p` with ramification
 index `e` it is `p ^ (-ord x / e)` for `x ≠ 0`; for example `|1 + i| = 2 ^ (-1 / 2)` at the prime of
 `ℚ(i)` above `2`. -/
-protected noncomputable def abs : Place K → AbsoluteValue K ℝ
+noncomputable def absAtPlace : Place K → AbsoluteValue K ℝ
   | infinite v => v.val
   | finite v => v.adicAbv (b := ⟨exp (finite v).valueGroupStep, (exp_pos _).le⟩)
       (by exact_mod_cast one_lt_exp_iff.mpr (valueGroupStep_finite_pos v))
+
+-- Keep the auxiliary proof names of the local implementation separate
+-- from those in the upstream export, which uses a different import graph.
+protected noncomputable def abs : Place K → AbsoluteValue K ℝ := absAtPlace
 
 /-- The exponent `1` at infinite places and `0` at finite ones (`AbsoluteValue.arch`). -/
 noncomputable abbrev arch (w : Place K) : ℕ := w.abs.arch
@@ -149,7 +153,7 @@ end Subring
 
 namespace WittVanishing
 
-variable (F : Type) [Field F] [NumberField F]
+variable {ι δ : Type} (F : Type) [Field F] [NumberField F]
 
 /-- A subring `R` of `𝓞 F` with a modulus `I = ∏ 𝔭 ^ exponent 𝔭` such that membership in `R` is
 decided modulo `𝔭 ^ exponent 𝔭`, one prime at a time; so `I ⊆ R`. Examples are `𝓞 F` with `I = 1`,
@@ -187,8 +191,11 @@ def IsNear (τ : ℝ) (z : F) : Place F → Prop
 variable (F)
 
 /-- The ring of integers, with the unit ideal as modulus. -/
-def top : OrderWithModulus F :=
+abbrev fullOrder : OrderWithModulus F :=
   ⟨⊤, 0, hasFiniteSupport_zero, fun _ _ => trivial, fun _ ↦ ⟨0, trivial, by simp⟩⟩
+
+-- As for `Place.abs`, isolate the local proof names.
+def top : OrderWithModulus F := fullOrder F
 
 end OrderWithModulus
 
@@ -196,7 +203,7 @@ namespace Atlas
 
 open MvPolynomial
 
-variable {ι δ : Type} {R : OrderWithModulus F} {H g : ℝ}
+variable {R : OrderWithModulus F} {H g : ℝ}
 
 variable (R H g) in
 /-- The hypothesis of the Witt vanishing theorem at a point `x` of the atlas over `F`. The number

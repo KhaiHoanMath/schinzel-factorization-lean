@@ -10,7 +10,9 @@
 
 **The main degree theorem of Section 4 is proved in Lean.** [PlaneAsymptotic.lean](Schinzel/PlaneAsymptotic.lean) proves the manuscript's degree comparison, including the choice of all auxiliary parameters. It uses the discriminant lower bound as a hypothesis. [PlaneSections.lean](Schinzel/PlaneSections.lean) explains exactly what one must still prove to apply the comparison on general primitive lines.
 
-**The current reduction** is [theoremA_of_ramification_and_sections](Schinzel/GeometricSections.lean). Its [two remaining inputs](#the-remaining-inputs-in-all-ranks) are a root-discriminant bound over $\mathbb Q$ in ranks at least two and a geometric construction over $K$ in ranks at least three. The [comparison with the field discriminant](#the-comparison-with-the-field-discriminant) and the [rank-two construction](#rank-two-and-the-root-discriminant) are proved over every number field.
+**The current reduction** is [theoremA_of_ramification_bertini](Schinzel/ToricReduction.lean). The [two remaining inputs](#the-remaining-inputs-in-all-ranks) are the root-discriminant estimate for rational equations in ranks at least two and effective toric Bertini in ranks at least three. The simultaneous choice of the cyclic covers, passage to the primitive part, test-line detection and induction through intermediate tori are proved in Lean.
+
+**The four-chart application of Witt vanishing is checked.** The [linked proof](scripts/witt-link/README.md) replays the needed declarations from the public ABC proof export. The main library and the linked proof have separate verification commands.
 
 ## The question
 
@@ -239,7 +241,7 @@ theorem theoremA_of_plane_sections
     (h : ∀ r : ℕ, 2 ≤ r → r ≤ n → PlaneSections K r) : TheoremA K n
 ```
 
-The open input is to produce these plane sections generically, with the required cyclic irreducibility and arithmetic lower bound for the small factors. The proof of the degree comparison itself does not invoke Witt vanishing.
+[ToricReduction.lean](Schinzel/ToricReduction.lean) constructs the required sections from two explicit inputs described below. The proof of the degree comparison itself does not invoke Witt vanishing.
 
 ### Rank two and the root discriminant
 
@@ -283,14 +285,13 @@ theorem theoremA_rational_plane_of_ramification
 
 ### The remaining inputs in all ranks
 
-[GeometricSections.lean](Schinzel/GeometricSections.lean) separates the two parts of the argument. The theorem below is a **conditional** proof of both assertions, including the prescribed isogeny lattice.
+[ToricReduction.lean](Schinzel/ToricReduction.lean) proves the following **conditional** form of both assertions, including the prescribed isogeny lattice. The exponent $A$ may depend on $n$ and $K$.
 
 ```lean
-theorem theoremA_of_ramification_and_sections
-    (harith : ∀ r : ℕ, 2 ≤ r → r ≤ n →
+theorem theoremA_of_ramification_bertini
+    (ha : ∀ r : ℕ, 2 ≤ r → r ≤ n →
       ∀ R : Laurent ℚ r, Irreducible R → FullRank R → RationalRamification R)
-    (hgeom : ∀ r : ℕ, 3 ≤ r → r ≤ n →
-      ∀ F : Laurent K r, Irreducible F → FullRank F → GeometricSections F) :
+    (hb : ToricBertiniBound K n A) :
     TheoremA K n
 ```
 
@@ -300,11 +301,15 @@ $$\log\operatorname{rd}(\mathbb Q(x))\ge\log N-C_R\log\log N,\qquad N=\lVert a\r
 
 for all nontorsion roots $x$ of $R_a$. Here the directions need not be stable. This is the root-discriminant conclusion of Section 3, with the sup norm in place of the Euclidean norm. [RationalRamification.lean](Schinzel/RationalRamification.lean) shows why this one statement over $\mathbb Q$ would suffice over any number field. For an irreducible $J$ over $K$, [LineNorm.lean](Schinzel/LineNorm.lean) chooses an irreducible rational factor of the coefficient norm whose scalar extension is divisible by $J$. The norm can have repeated factors. A zero of $J_a$ is a zero of this rational equation on the same line, and [RootTower.lean](Schinzel/RootTower.lean) proves that adjoining $K$ can only increase the root discriminant.
 
-**Geometry, starting in rank three.** Fix $J$ over $K$. One needs constants $C,T>0$ and, for each sufficiently general primitive stable $a$, a pair of plane equations $F\mid G$. Up to Laurent units, $G(t,t^B)$ must be $J_a$ and $F(t,t^B)$ must contain $J_a^\circ$ as a divisor. Write $m=\deg_y F$. The model must satisfy the degree and width conditions of [PlaneData](Schinzel/CyclicSystem.lean) and [PlaneRange](Schinzel/PlaneRange.lean), the cyclic irreducibility conditions for $1\le q\le Q$, and
+[RamSimpleProduct.lean](Schinzel/RamSimpleProduct.lean) proves the global implication by applying the product formula to the Euler derivative at the root. The simple contacts contribute at most the logarithm of the absolute field discriminant, by [FiniteContactDifferent.lean](Schinzel/FiniteContactDifferent.lean). The two other contributions must be bounded together by $O([L:\mathbb Q]\log\log N)$ in the root field $L$. The precise losses are given in [RamSimpleBudget.lean](Schinzel/RamSimpleBudget.lean). Bounds on individual contacts or on prescribed families alone do not prove this estimate.
 
-$$mB\le CN,\qquad \log N\le T\log Q.$$
+**Geometry, starting in rank three.** [ToricBertini.lean](Schinzel/ToricBertini.lean) states the effective specialization still required. Let $G$ be a full-rank equation in $s$ variables. Bound the exponent differences and a nonzero fibre direction $d$ by $D$. Assume $G(Y^V Z^d)$ is Laurent irreducible for every full-rank lattice $V$ containing $r$. The desired conclusion is irreducibility of $G(x^r Z^d)$ over $K(x)$ in the Laurent variable $Z$ whenever $r$ has no nonzero relation of sup norm at most $D^A$. [ToricBinary.lean](Schinzel/ToricBinary.lean) proves this in rank two.
 
-The height bound on $G$ follows from the specialization identity and $\deg_xG<B$. There is no discriminant hypothesis in this part. The construction is proved in rank two by `geometricSections_plane`. The higher-rank construction remains open here.
+Three steps connect this statement with the plane criterion.
+
+1. [LiftSectionUniform.lean](Schinzel/LiftSectionUniform.lean) chooses one decomposition $w=r+Bc$ working for all $1\le q\le Q$. A count of the forbidden values of $B$ ensures that none of the directions $r+(B\bmod q)c$ has a short relation. The augmented isogeny in [ToricFibre.lean](Schinzel/ToricFibre.lean) supplies irreducibility before specialization.
+2. [FibrePlane.lean](Schinzel/FibrePlane.lean) gives ordinary plane equations and controls their degrees. The line discriminant bound forces every relevant factor to have degree greater than the degree of the content in $x$. Thus removing this content preserves the whole core, with multiplicities. [FibreSections.lean](Schinzel/FibreSections.lean) combines this observation with Gauss's lemma on every cover.
+3. [RankInduction.lean](Schinzel/RankInduction.lean) descends through intermediate tori. The proof of [test_detects](Schinzel/DetectBound.lean) differs from the proof in the manuscript. If all the zeros of a visible factor on the chosen line were torsion, each would also vanish on one of finitely many power substitutions. Indeed, a prime from each of $k$ disjoint dyadic intervals above $D$ cannot all divide an order of totient less than $D^k$. The product of these substitutions gives an auxiliary equation. The sparse multiplicity bound for the original polynomial controls repeated roots. The common-divisor estimate then contradicts the width of the factor on the test line.
 
 ### The comparison with the field discriminant
 
@@ -332,11 +337,11 @@ Here is a global proof of the comparison in Section 4.1. Choose an integral mult
 
 * **Section 2.** [WittCoordinates.lean](Schinzel/WittCoordinates.lean) proves the two-step obstruction for actual length-two Witt vectors. [WittNonzero.lean](Schinzel/WittNonzero.lean) uses a determinant of successive derivatives for the elimination step. [WittLocal.lean](Schinzel/WittLocal.lean) and [WittHeight.lean](Schinzel/WittHeight.lean) give local estimates and the numerical height deduction. [WittTransfer.lean](Schinzel/WittTransfer.lean) connects the six coordinates of the Witt point to the obstruction. [WittApproximation.lean](Schinzel/WittApproximation.lean) derives the asymmetric bound with exponent $32^{18}$ for the weighted data in [WittPlaces.lean](Schinzel/WittPlaces.lean). [WittArithmetic.lean](Schinzel/WittArithmetic.lean) proves an exact order statement for ideal cosets and constructs a small prime-power denominator avoiding a prescribed integer. [WittApproxIdeal.lean](Schinzel/WittApproxIdeal.lean) constructs the number-field places and the prescribed finite orders. [WittGeometry.lean](Schinzel/WittGeometry.lean) and [WittCovering.lean](Schinzel/WittCovering.lean) prove the archimedean approximation over every number field. In the real subspace of the complex embeddings, a vector pairing integrally with an ideal projects to a trace-dual element. The different gives a lower bound for its norm. Euclidean transference then supplies the required translate. The polynomial loss in the covering radius contributes only a logarithmic term in the degree.
 
-  [WittAtlasData.lean](Schinzel/WittAtlasData.lean) records the selected definitions for the application of Witt vanishing. [WittAtlas.lean](Schinzel/WittAtlas.lean) checks the polynomial sizes, the choice of charts and the first clearing step. In particular `integral_first` proves integrality on the first successor set using the Witt obstruction. In [WittRadical.lean](Schinzel/WittRadical.lean), `asymmetric_height_prime_sums` expresses the estimate using the divisor radical of $x$ and the numerator radical of $x-1$. [WittSpecialization.lean](Schinzel/WittSpecialization.lean) verifies the range, size and multiplier conditions for the four charts. [WittAbsoluteHeight.lean](Schinzel/WittAbsoluteHeight.lean) proves the change of field and singleton height identities. The endpoint `Witt.LineAtlas.asymmetric_of_range_and_vanishing` takes two explicit arguments, `RangeTop` and `AffineTheorem`, corresponding to `inVanishingRange_top` and `Atlas.affineAbsLogHeight_lt` in the upstream project. The definitions and specializations are checked locally. The upstream proofs have not been linked into the build.
+  [WittAtlasData.lean](Schinzel/WittAtlasData.lean) records the selected definitions for the application of Witt vanishing. [WittAtlas.lean](Schinzel/WittAtlas.lean) checks the polynomial sizes, the choice of charts and the first clearing step. In particular `integral_first` proves integrality on the first successor set using the Witt obstruction. In [WittRadical.lean](Schinzel/WittRadical.lean), `asymmetric_height_prime_sums` expresses the estimate using the divisor radical of $x$ and the numerator radical of $x-1$. [WittSpecialization.lean](Schinzel/WittSpecialization.lean) verifies the range, size and multiplier conditions for the four charts. [WittAbsoluteHeight.lean](Schinzel/WittAbsoluteHeight.lean) proves the change of field and singleton height identities. The endpoint `Witt.LineAtlas.asymmetric_of_range_and_vanishing` takes two explicit arguments, `RangeTop` and `AffineTheorem`, corresponding to `inVanishingRange_top` and `Atlas.affineAbsLogHeight_lt` in the upstream project. The separate [linked build](scripts/witt-link/README.md) supplies both arguments by replaying the upstream proof terms in Lean. [LinkedWitt.lean](scripts/witt-link/LinkedWitt.lean) proves the resulting height estimate over every number field.
 
   The geometry of numbers, trace duality and selected Witt definitions use material from [lsernau/abc-lean](https://github.com/lsernau/abc-lean/tree/6b1a33c1a32933e35fb9584b09ac00f74f4eea16). The source headers identify the changes. See the upstream [license](third_party/abc-lean/LICENSE), [notice](third_party/abc-lean/NOTICE) and [attribution](third_party/abc-lean/ATTRIBUTION.md).
 
-* **Section 3.** [WittCriticalValues.lean](Schinzel/WittCriticalValues.lean) applies the estimate to a monomial at each critical point and sums the losses. The points may have different fields of definition. The two arithmetic inputs above and bounds for the number of points, degrees, heights and root discriminants remain hypotheses.
+* **Section 3.** [WittCriticalValues.lean](Schinzel/WittCriticalValues.lean) applies the estimate to a monomial at each critical point and sums the losses. The points may have different fields of definition. [WittAsymptotic.lean](Schinzel/WittAsymptotic.lean) bounds the total by $O(d/(\log N)^2)$ for boundedly many families satisfying the point count, degree, height and root-discriminant bounds. In the linked build, `critical_values_isLittleO` supplies the resulting $o(d)$ estimate without either upstream hypothesis. Constructing and bounding the required families in full generality is part of the remaining arithmetic work.
 
 ### Discriminants and the cyclic evaluation matrices
 
@@ -363,6 +368,8 @@ Here is a global proof of the comparison in Section 4.1. Choose an integral mult
 * **Remaining steps in Sections 3 and 5–7.** The ramification lower bound is still needed even in the rational plane. For the geometric input in higher ranks, the manuscript uses effective toric Bertini, a choice of sections and an induction on intermediate lattices. The complete argument for these steps has yet to be formalized.
 
 ## Reproduce the checks
+
+The main build checks the Schinzel modules. To include the external Witt proofs, run the additional [Witt verification](scripts/witt-link/README.md) after the main build. Both verification paths reject axioms outside the standard three.
 
 With [elan](https://github.com/leanprover/elan) and Git installed, run the following from the repository root on Linux or with Bash 4 or later.
 
