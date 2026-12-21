@@ -1,2 +1,70 @@
-# schinzel-factorization-lean
-Lean 4 formalization in progress for Schinzel’s factorization conjecture, by Khai-Hoan Nguyen-Dang.
+# Schinzel’s factorization conjecture
+
+**Khai-Hoan Nguyen-Dang** · Morningside Center of Mathematics, Chinese Academy of Sciences
+
+[Manuscript (PDF)](paper/Schinzel-Theorem-A.pdf) · [LaTeX source](paper/Schinzel-Theorem-A.tex) · [Lean library](Schinzel.lean) · [Axiom audit](Audit.lean)
+
+This is a **partial formalization** of the manuscript in Lean 4. The one-variable case of Theorem A is proved over every number field. In higher rank the final factorization argument has explicit hypotheses that remain to be discharged.
+
+## The question
+
+Write $F_a(T)=F(T^{a_1},\ldots,T^{a_n})$ and let $P^\circ$ denote the quotient of $P$ by all its torsion factors, taken with multiplicity. Can a finite list of monomial substitutions account for every irreducible factor of $F_a^\circ$ when $a$ has no short integral relation?
+
+In [Specialization.lean](Schinzel/Specialization.lean), `Induces F a U b l` uses the same list $l$ for both factorizations. It asserts that $a=Ub$, that $F_a$ is nonzero, and that the irreducible factors $J$ of $F_U$ listed in $l$ yield, after specialization and removal of torsion, pairwise nonassociate irreducibles with product associated to $F_a^\circ$. The factorizations allow Laurent units.
+
+* `FactorizationRule F` chooses a finite set of nonsingular integral matrices and a uniform cutoff before the direction $a$.
+* `FiniteRule F e` also requires the image lattice of the selected matrix to be $\mathbb Z a+e\mathbb Z^n$.
+* [TorsionZeros.lean](Schinzel/TorsionZeros.lean) characterizes $P^\circ$ through its geometric zeros, including multiplicities. [TestLine.lean](Schinzel/TestLine.lean) constructs admissible directions in prescribed residue classes.
+
+## One variable
+
+[OneVariable.lean](Schinzel/OneVariable.lean) proves `Schinzel.finite_rule_one` for every irreducible nontorsion Laurent polynomial in one variable over a number field. It covers every nonzero integer exponent, including negative ones.
+
+[RankOne.lean](Schinzel/RankOne.lean) uses a field norm and Northcott finiteness to bound the number of irreducible factors of power substitutions. At a level maximizing this number, no further substitution can split a factor. Descent through a greatest common divisor produces a finite list. [RankOneLaurent.lean](Schinzel/RankOneLaurent.lean) passes to Laurent polynomials and proves the signed version.
+
+## Higher rank
+
+In [TheoremA.lean](Schinzel/TheoremA.lean), `fullRank_reduction` proves the prescribed-lattice conclusion for an irreducible full-rank equation in dimension $n\ge 2$ from three hypotheses.
+
+| Input | What remains to prove in general |
+| --- | --- |
+| `ComponentDescription F` | Construct normalized geometric factors on a common power cover and identify the two ground-field factor maps by deck orbits and conjugation. |
+| `CommonZeros K n` | Show that distinct irreducibles have only torsion common zeros on lines outside finitely many exceptional hyperplanes. |
+| `LineTheorem K n` | Prove irreducibility after removing torsion on sufficiently general lines along which the equation stays irreducible on every compatible isogeny. |
+
+[Smith.lean](Schinzel/Smith.lean) and [SmithBasis.lean](Schinzel/SmithBasis.lean) derive the exponent bound from the power-cover data. For a diagonalization with positive entries $a_i$, the modulus is
+
+$$e=\gcd_{i<j}\operatorname{lcm}(a_i,a_j).$$
+
+Lean proves that this value is independent of the diagonalization and equals $d_2$ in divisibility order. The proof of `countComparison_of_components` passes from equality of deck orbits to a comparison of factor counts over the ground field.
+
+[Reduced.lean](Schinzel/Reduced.lean) proves squarefreeness under nonsingular pullback in characteristic zero. [FullRank.lean](Schinzel/FullRank.lean) proves that nonunit divisors inherit full affine rank. [FactorCount.lean](Schinzel/FactorCount.lean) proves stability along the chosen line. [Lattice.lean](Schinzel/Lattice.lean) and [Specialization.lean](Schinzel/Specialization.lean) make the choice of isogenies finite and combine the exceptional sets for the individual factors.
+
+## Arithmetic and analytic parts of the proof
+
+* **Section 2.** [WittCoordinates.lean](Schinzel/WittCoordinates.lean) proves the two-step obstruction for actual length-two Witt vectors. [WittNonzero.lean](Schinzel/WittNonzero.lean) uses a determinant of successive derivatives for the elimination step. [WittLocal.lean](Schinzel/WittLocal.lean) and [WittHeight.lean](Schinzel/WittHeight.lean) give local estimates and the numerical height deduction. The arithmetic construction of the witnesses in `Transfer` is open here. The manuscript cites [the Witt-vanishing development at its specified revision](https://github.com/lsernau/abc-lean/tree/6b1a33c1a32933e35fb9584b09ac00f74f4eea16/src/New/WittVanishing). This project does not import that development.
+* **Section 4.** [Grid.lean](Schinzel/Grid.lean), [GridHarmonic.lean](Schinzel/GridHarmonic.lean), [GridEnergy.lean](Schinzel/GridEnergy.lean) and [GridCover.lean](Schinzel/GridCover.lean) prove weighted Parseval, harmonic estimates, logarithmic energy identities and the deduction of the degree bound from cover estimates. Constructing the completed sheets, proving the discriminant comparison and deriving the sampling and convolution estimates remain open.
+* **Sections 3, 5–7.** The ramification estimates, effective toric Bertini argument, geometric choice of a plane section and higher-rank line induction are not yet formalized. The verified estimates above are separate results. They do not supply all three hypotheses of `fullRank_reduction`.
+
+## Reproduce the checks
+
+With [elan](https://github.com/leanprover/elan) and Git installed, run the following from the repository root on Linux or with Bash 4 or later.
+
+```bash
+bash scripts/verify.sh
+```
+
+The script downloads the required mathlib cache, builds the library and runs the audit. The Lean toolchain and mathlib revision are pinned in [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json). To repeat the last two steps after downloading the dependencies, run
+
+```bash
+lake build Schinzel
+lake env lean Audit.lean
+```
+
+The audit rejects transitive axiom dependencies outside `propext`, `Classical.choice` and `Quot.sound`. It also prints dependencies for selected endpoints. A successful build checks the statements as written, including every hypothesis of a conditional theorem.
+
+## Manuscript
+
+The [PDF](paper/Schinzel-Theorem-A.pdf) was built from the [source](paper/Schinzel-Theorem-A.tex) with pdfLaTeX. Run pdfLaTeX three times in the `paper` directory to resolve the table of contents and cross-references.
+
+The Lean formalization was developed with assistance from OpenAI Codex.

@@ -1,0 +1,30 @@
+import Schinzel
+import Lean.Util.CollectAxioms
+
+/-! Check the transitive axiom dependencies exported by every project module. -/
+
+#print axioms Schinzel.finite_rule_one
+#print axioms Schinzel.Witt.no_witt_chain₂
+#print axioms Schinzel.Witt.asymmetric_height
+#print axioms Schinzel.Grid.degree_via_covers
+#print axioms Schinzel.Smith.Diagonal.second_independent
+#print axioms Schinzel.fullRank_reduction
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let entries := env.header.moduleData
+  let allowed := [`propext, `Classical.choice, `Quot.sound]
+  let mut total : Nat := 0
+  let mut modules : Nat := 0
+  for modName in env.header.moduleNames, decls in entries do
+    if (`Schinzel).isPrefixOf modName then
+      modules := modules + 1
+      for name in decls.constNames do
+        let deps ← collectAxioms name
+        total := total + 1
+        for dep in deps do
+          unless allowed.contains dep do
+            throwError "{name} depends on forbidden axiom {dep}"
+  if total == 0 then throwError "No project declarations found"
+  logInfo m!"Axiom audit passed for {total} exported declarations in {modules} modules."

@@ -1,0 +1,11 @@
+.lake/
+*.olean*
+*.ilean
+*.ir
+*.trace
+*.hash
+.DS_Store
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
