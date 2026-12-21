@@ -18,7 +18,9 @@ lake env bash -eu -c '
     Schinzel.Witt.LineAtlas.affineVanishing \
     Schinzel.Witt.LineAtlas.asymmetric_height_unconditional \
     Schinzel.Witt.LineAtlas.critical_loss_unconditional \
-    Schinzel.Witt.LineAtlas.critical_values_isLittleO
+    Schinzel.Witt.LineAtlas.critical_values_isLittleO \
+    Schinzel.Witt.LineAtlas.surviving_contacts_isLittleO \
+    Schinzel.Witt.ArithmeticPlaces.grouped_contact_le
 ' bash "$dir" | zstd -T1 -1 >"$scratch/proofs.ndjson.zst"
 
 cat >"$scratch/nanoda.json" <<'JSON'

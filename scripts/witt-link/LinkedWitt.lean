@@ -1,5 +1,5 @@
 import UpstreamWitt
-import Schinzel.WittAsymptotic
+import Schinzel.WittBadPrimes
 
 /-!
 # The four-chart height estimate from the checked Witt theorem
@@ -93,11 +93,65 @@ theorem critical_values_isLittleO {β σ α : Type*} {l : Filter β}
     hM, criticalExcessSum_nonneg _ _ _ _ _ hx,
     critical_loss_unconditional _ _ _ _ _ hx hl hv' ha hdeg hm hs⟩
 
+/-- The total charge from the surviving contacts is negligible even
+after including the terms at infinity. The height budget now includes
+the auxiliary entries used to identify the bad primes. Only the
+simple contacts at good primes must have been removed. -/
+theorem surviving_contacts_isLittleO {β σ α κ : Type*} {l : Filter β}
+    {A B : ℝ} (hA : 1 ≤ A) (N d : β → ℝ) (I : β → Finset σ)
+    (V M : β → σ → ℝ) (s : β → σ → Finset α) (t : Finset ι) (u : Finset κ)
+    (F : β → σ → α → Type) [∀ b i r, Field (F b i r)] [∀ b i r, NumberField (F b i r)]
+    (x : ∀ b i r, ι → F b i r) (a : β → σ → ι → ℤ)
+    (T : ∀ b i r, Finset (FinitePlace (F b i r))) (z : ∀ b i r, κ → F b i r)
+    (hN : Tendsto N l atTop)
+    (h : ∀ᶠ b in l, ((I b).card : ℝ) ≤ B ∧ N b/(A*log (N b)^3) ≤ d b ∧
+      ∀ i ∈ I b, log (N b)^(10*((32^18:ℕ)+10)) ≤ V b i ∧ M b i ≤ A*N b/V b i ∧
+        (∀ r ∈ s b i, ∀ j ∈ t, x b i r j ≠ 0) ∧
+        (∀ j ∈ t, (a b i j).natAbs ≤ V b i) ∧
+        (∀ r ∈ s b i, 1 + log (degree (F b i r)) ≤ 2*log (N b)) ∧
+        ((s b i).card : ℝ) ≤ M b i ∧
+        SimpleContactsBad (s b i) t u (F b i) (x b i) (a b i) (T b i) (z b i) ∧
+        (∑ r ∈ s b i, ((∑ j ∈ t, height (x b i r j)) + (∑ j ∈ u, height (z b i r j)) +
+          logRootDiscr (F b i r))) ≤ M b i * log (N b)) :
+    let w := fun b ↦ ∑ i ∈ I b, (N b/V b i*log (N b) +
+      contactFamily (s b i) t (F b i) (x b i) (a b i) (T b i))
+    w =o[l] d ∧ w =o[l] (fun b ↦ d b * log (log (N b))) := by
+  intro w
+  let e := fun b ↦ ∑ i ∈ I b, (N b/V b i*log (N b) +
+    criticalExcessSum (s b i) t (F b i) (x b i) (a b i))
+  have he : e =o[l] d ∧ e =o[l] (fun b ↦ d b * log (log (N b))) := by
+    refine critical_values_isLittleO (B := B) hA N d I V M s t F x a hN ?_
+    filter_upwards [h] with b hb
+    obtain ⟨hI, hd, hi⟩ := hb
+    refine ⟨hI, hd, fun i hi' ↦ ?_⟩
+    obtain ⟨hv, hM, hx, ha, hdeg, hm, _, hs⟩ := hi i hi'
+    refine ⟨hv, hM, hx, ha, hdeg, hm, le_trans ?_ hs⟩
+    apply Finset.sum_le_sum
+    intro r _
+    exact add_le_add_left (le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ ↦
+      div_nonneg (Height.zero_le_logHeight₁ _) degree_pos.le)) _
+  have hw : w =O[l] e := by
+    refine IsBigO.of_bound (1+2*A) ?_
+    filter_upwards [h, hN.eventually (eventually_ge_atTop 0),
+      (Real.tendsto_log_atTop.comp hN).eventually (eventually_ge_atTop 0)] with b hb hn hl
+    change 0 ≤ log (N b) at hl
+    rw [Real.norm_eq_abs, Real.norm_eq_abs]
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left (le_abs_self (e b)) (by linarith only [hA]))
+    unfold w e
+    rw [Finset.mul_sum]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i hi ↦ ?_)
+    obtain ⟨hv, hM, hx, _, _, _, hbad, hs⟩ := hb.2.2 i hi
+    have hp : 0 ≤ V b i := (pow_nonneg hl _).trans hv
+    rw [mul_div_assoc] at hM
+    exact contactFamily_scaled_le _ _ _ _ _ _ _ _ hx hbad hA hl (div_nonneg hn hp) hM hs
+  exact ⟨hw.trans_isLittleO he.1, hw.trans_isLittleO he.2⟩
+
 #print axioms rangeTop
 #print axioms affineTheorem
 #print axioms affineVanishing
 #print axioms asymmetric_height_unconditional
 #print axioms critical_loss_unconditional
 #print axioms critical_values_isLittleO
+#print axioms surviving_contacts_isLittleO
 
 end Schinzel.Witt.LineAtlas

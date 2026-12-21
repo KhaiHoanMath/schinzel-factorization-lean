@@ -11,7 +11,7 @@ digest=fb00ea29eb203478d20426f1186a111804c7858e67c73b8dc361f705be690d91
 if (( $# > 1 )); then echo "Usage: $0 [abc-solution.ndjson.zst]" >&2; exit 1; fi
 if (( $# == 1 )); then archive="$(realpath "$1")"; else archive="$dir/abc-solution.ndjson.zst"; fi
 cd "$root"
-lake build Schinzel.WittAsymptotic
+lake build Schinzel.WittBadPrimes
 mkdir -p "$dir"
 if [[ ! -f "$archive" && $# == 0 ]]; then
   curl --fail --location --show-error --retry 3 -o "$archive.download" "$url"

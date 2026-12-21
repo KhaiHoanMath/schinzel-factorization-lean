@@ -1,0 +1,105 @@
+module
+
+public import Schinzel.CommonChartFamily
+public import Schinzel.ChartCommon
+
+@[expose] public section
+
+/-!
+# Projection of a common zero to its minimal blocks
+
+For each possible set of differences choose one integral chart. If
+the chart has smaller rank, the common-zero theorem there rules out
+a common nontorsion factor. In full rank the inverse matrix controls
+the original direction by the projections of the differences.
+-/
+
+namespace Schinzel
+open Matrix
+open scoped Classical Matrix Polynomial
+
+variable {n : ℕ} {K : Type*} [Field K] {F G : Laurent K n}
+
+private theorem chart_bound_fixed (hi : Irreducible F) (hg : ¬ F ∣ G)
+    (ih : ∀ r, 0 < r → r < n → CommonZeros K r)
+    (U : Finset (Vec n)) (hu : ∃ v ∈ U, v ≠ 0) :
+    ∃ C : ℕ, Outside (fun a => ∀ t : ℕ,
+      (∀ v ∈ U, (line a v).natAbs ≤ t) →
+      ∀ (p : K[X]) [Fact (Irreducible p)] (hp : p.coeff 0 ≠ 0),
+      RankOne.NonTorsion p → p.toLaurent ∣ spec a F → p.toLaurent ∣ spec a G →
+      (∀ H ∈ ({F,G} : Finset (Laurent K n)), ∀ s ⊆ H.coeff.support,
+        MinimalSum (blockTerms H a p hp) s → ∀ v ∈ s, ∀ w ∈ s, w - v ∈ U) →
+      radius a ≤ C * t) := by
+  obtain ⟨r,W,A,hr,_,hinj,hspan,hrad,hrel⟩ := chart_basis U hu
+  have hle : r ≤ n := by
+    simpa only [Module.finrank_pi,Fintype.card_fin] using
+      (LinearMap.finrank_le_finrank_of_injective (f := W.vecMulLinear) hinj)
+  rcases hle.eq_or_lt with rfl|hlt
+  · obtain ⟨C,hC⟩ := chart_inverse_bound hinj
+    refine ⟨C*A,∅,fun a _ t ht _ _ _ _ _ _ _ => ?_⟩
+    rw [Nat.mul_assoc]
+    exact (hC a).trans (Nat.mul_le_mul_left C (hrad a t ht))
+  obtain ⟨S, hS⟩ := chart_family F W
+  obtain ⟨T, hT⟩ := chart_family G W
+  obtain ⟨B, hB⟩ := (eventually_generic_iff _).mp
+    ((ih r hr hlt).finite_independence (S ∪ T))
+  refine ⟨0,(eventually_generic_iff _).mpr ⟨A*B,?_⟩⟩
+  intro a ha t ht p hpi hp hnt hf' hg' hblocks
+  have hlift (H) (hH : H ∈ ({F,G} : Finset (Laurent K n)))
+      (s) (hs : s ⊆ H.coeff.support) (hm : MinimalSum (blockTerms H a p hp) s)
+      (v) (hv : v ∈ s) (w) (hw : w ∈ s) : ∃ u : Vec r, u ᵥ* W = w - v :=
+    hspan _ (hblocks H hH s hs hm v hv w hw)
+  have hg0 : G ≠ 0 := by rintro rfl; exact hg (dvd_zero _)
+  obtain ⟨s, hs, ⟨H, hH, hH0⟩, hsf, hds⟩ :=
+    hS a p hp hi.ne_zero hf' (hlift F (by simp))
+  obtain ⟨q, hq, _, hqg, hdq⟩ := hT a p hp hg0 hg' (hlift G (by simp))
+  apply False.elim
+  refine hB _ (hrel a B ha) p hpi.out hp hnt (s ∪ q) (Finset.union_subset_union hs hq)
+    ⟨H, Finset.mem_union_left _ hH, hH0⟩ ?_ ?_
+  · intro R hR
+    have h₁ := hsf R (fun X hX => hR X (Finset.mem_union_left _ hX))
+    have h₂ := hqg R (fun X hX => hR X (Finset.mem_union_right _ hX))
+    apply (chartPull_isUnit_iff W hinj R).mp
+    exact (hi.dvd_iff.mp h₁).resolve_right (fun h => hg (h.dvd.trans h₂))
+  · intro X hX
+    exact (Finset.mem_union.mp hX).elim (hds X) (hdq X)
+
+theorem common_block_bound (hi : Irreducible F) (hg : ¬ F ∣ G)
+    (ih : ∀ r, 0 < r → r < n → CommonZeros K r) :
+    ∃ C : ℕ, 0 < C ∧ Outside (fun a => ∀ t : ℕ,
+      ∀ (p : K[X]) [Fact (Irreducible p)] (hp : p.coeff 0 ≠ 0),
+      RankOne.NonTorsion p → p.toLaurent ∣ spec a F → p.toLaurent ∣ spec a G →
+      (∀ H ∈ ({F,G} : Finset (Laurent K n)), ∀ s ⊆ H.coeff.support,
+        MinimalSum (blockTerms H a p hp) s → ∀ v ∈ s, ∀ w ∈ s,
+          (line a (w - v)).natAbs ≤ t) → radius a ≤ C * t) := by
+  let S := F.coeff.support ∪ G.coeff.support
+  let T := Finset.image₂ (· - ·) S S
+  let D := T.powerset.filter fun U => ∃ v ∈ U, v ≠ 0
+  choose! C hC using fun U (hd : U ∈ D) =>
+    chart_bound_fixed hi hg ih U (Finset.mem_filter.mp hd).2
+  refine ⟨D.sup C + 1,Nat.succ_pos _,(Outside.all hC).mono ?_⟩
+  intro a ha t p hpi hp hnt hf' hg' hblocks
+  let U := T.filter (fun v => (line a v).natAbs ≤ t)
+  have hmem (H) (hH : H ∈ ({F,G} : Finset (Laurent K n)))
+      (s) (hs : s ⊆ H.coeff.support) (hm : MinimalSum (blockTerms H a p hp) s)
+      (v) (hv : v ∈ s) (w) (hw : w ∈ s) : w - v ∈ U := by
+    have hsub : H.coeff.support ⊆ S := by
+      rcases Finset.mem_insert.mp hH with h|h
+      · rw [h]; exact Finset.subset_union_left
+      · rw [Finset.mem_singleton.mp h]; exact Finset.subset_union_right
+    exact Finset.mem_filter.mpr
+      ⟨Finset.mem_image₂.mpr ⟨w, hsub (hs hw), v, hsub (hs hv), rfl⟩,
+        hblocks H hH s hs hm v hv w hw⟩
+  have hu : ∃ v ∈ U, v ≠ 0 := by
+    have hn : F.coeff.support.Nonempty :=
+      Finsupp.support_nonempty_iff.mpr (AddMonoidAlgebra.coeff_eq_zero.not.mpr hi.ne_zero)
+    obtain ⟨s, hs, hm⟩ := minimal_sum_exists hn (sum_blockTerms F a p hp hf')
+    obtain ⟨v, hv, w, hw, hvw⟩ := hm.exists_ne
+      (fun i hi => blockTerms_ne_zero F a p hp (hs hi))
+    exact ⟨w - v, hmem F (by simp) s hs hm v hv w hw, sub_ne_zero.mpr hvw.symm⟩
+  have hU : U ∈ D := Finset.mem_filter.mpr
+    ⟨Finset.mem_powerset.mpr (Finset.filter_subset _ _),hu⟩
+  exact (ha U hU t (fun v hv => (Finset.mem_filter.mp hv).2) p hp hnt hf' hg' hmem).trans
+    (Nat.mul_le_mul_right _ (Nat.le_succ_of_le (Finset.le_sup hU)))
+
+end Schinzel

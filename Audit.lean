@@ -331,6 +331,21 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.rationalRamification_of_common_losses
 #print axioms Schinzel.Witt.LineAtlas.total_critical_loss_isLittleO
 
+#print axioms Schinzel.common_degree_lower
+#print axioms Schinzel.outside_no_common_of_lower
+#print axioms Schinzel.commonZeros_all
+#print axioms Schinzel.theoremA_nonreciprocal
+#print axioms Schinzel.theoremA_cm_nonreciprocal
+#print axioms Schinzel.theoremA_normDisjoint
+#print axioms Schinzel.theoremA_iff_primitive_reciprocal
+#print axioms Schinzel.RamHeight.regular_all
+#print axioms Schinzel.squarefree_core_all
+#print axioms Schinzel.GeometricToricBertini.descend
+#print axioms Schinzel.Arch.UniformFrames.archimedeanLoss
+#print axioms Schinzel.rationalRamification_of_critical_bounds
+#print axioms Schinzel.theoremA_of_ramification_geometric
+#print axioms Schinzel.theoremA_of_critical_bounds_geometric
+
 open Lean in
 run_cmd do
   let env ← getEnv

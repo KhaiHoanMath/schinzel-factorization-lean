@@ -1,6 +1,6 @@
 # Replaying the Witt vanishing theorem
 
-[LinkedWitt.lean](LinkedWitt.lean) closes the two arithmetic hypotheses in the four-chart argument. All theorems below are in `Schinzel.Witt.LineAtlas`. Their statements contain no hypothesis about Witt vanishing or interpolation.
+[LinkedWitt.lean](LinkedWitt.lean) closes the two arithmetic hypotheses in the four-chart argument. The theorems in the table are in `Schinzel.Witt.LineAtlas`. Their statements contain no hypothesis about Witt vanishing or interpolation.
 
 | Theorem | Statement |
 | --- | --- |
@@ -10,10 +10,13 @@
 | `asymmetric_height_unconditional` | The asymmetric radical estimate holds over every number field. |
 | `critical_loss_unconditional` | The summed estimate holds for a family of points over possibly different number fields, under the stated bounds on the family. |
 | `critical_values_isLittleO` | The total loss in Section 3, including the sum of the terms $(N/V_i)\log N$, is $o(d)$ and hence $o(d\log\log N)$. |
+| `surviving_contacts_isLittleO` | After removal of simple good contacts, the remaining finite contacts together with twice the archimedean contribution give the same two little-o bounds. |
 
 [WittAsymptotic.lean](../../Schinzel/WittAsymptotic.lean) proves the uniform estimate $O(d/(\log N)^2)$ for a bounded number of families. The argument works for arbitrary filters along which $N$ tends to infinity. It uses the cutoff $V_i\ge (\log N)^{10(C_*+10)}$ of the manuscript, with $C_*=32^{18}$.
 
-The last theorem still needs the point counts, degree bounds and bounds for heights and root discriminants as hypotheses. It does not establish irreducibility by itself.
+[WittOtherContacts.lean](../../Schinzel/WittOtherContacts.lean) bounds the charge for each contact of order at least two by twice its excess. The theorem `Schinzel.Witt.ArithmeticPlaces.grouped_contact_le` sums the local inequality for grouped roots at the finite places. [WittBadPrimes.lean](../../Schinzel/WittBadPrimes.lean) charges ramified primes to the different and nonunits to the heights of the specified elements.
+
+The last theorem needs the point counts, degree bounds and bounds for heights and root discriminants. Its `SimpleContactsBad` hypothesis requires that a surviving contact of order one be ramified or have a nonunit among the coordinates or the listed auxiliary values. The theorem does not construct the critical points or the assignment of roots to them.
 
 ## Reproduce the link
 
@@ -23,7 +26,7 @@ Start in the repository root with the pinned Lean toolchain and the mathlib cach
 bash scripts/witt-link/verify.sh
 ```
 
-The script builds `Schinzel.WittAsymptotic`, downloads a compressed export of about 482 MiB and checks its uncompressed SHA-256 digest. An existing copy is accepted as a command-line argument. The cache and the generated modules are in `.lake/witt-link/`. Rerun the script after changing the imported modules. Keeping this step separate allows the ordinary project build to run without downloading the proof archive.
+The script builds `Schinzel.WittBadPrimes`, downloads a compressed export of about 482 MiB and checks its uncompressed SHA-256 digest. An existing copy is accepted as a command-line argument. The cache and the generated modules are in `.lake/witt-link/`. Rerun the script after changing the imported modules. Keeping this step separate allows the ordinary project build to run without downloading the proof archive.
 
 A second check with the independent Nanoda kernel bundled with the pinned Linux Lean toolchain is available after the first command.
 
@@ -31,7 +34,7 @@ A second check with the independent Nanoda kernel bundled with the pinned Linux 
 bash scripts/witt-link/nanoda.sh
 ```
 
-This exports the four conclusions beginning with `affineVanishing` together with all their dependencies. It checks the local proofs, the imported ABC proof terms and their library dependencies in a single proof export. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
+This exports the five conclusions beginning with `affineVanishing` and the grouped contact estimate together with all their dependencies. It checks the local proofs, the imported ABC proof terms and their library dependencies in a single proof export. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Proof source and checks
 
@@ -41,6 +44,6 @@ The [MIT verification page](https://math.mit.edu/~drew/abc-lean/) publishes the 
 
 1. [Select.cpp](Select.cpp) follows the types and proof terms of the three upstream declarations. It stops at constants already present in the local Lean environment. A second pass copies the selected records verbatim, keeping the original expression identifiers.
 2. [WittLink.lean](WittLink.lean) parses the records using `LeanExport.parseStream`. It rejects postulates, partial declarations, unsafe declarations and duplicate names. Lean's `Kernel.Environment.replay` checks the declarations in the environment of `Schinzel.WittCriticalValues`. An incompatible local definition or missing dependency causes kernel checking to fail when the corresponding term is used.
-3. Lean elaborates [LinkedWitt.lean](LinkedWitt.lean) against this checked module. The two hypotheses are instantiated with the same range predicate. The proof of `rangeTop` supplies the number-field interpolation instance explicitly. The script then traverses the dependencies of the four conclusions, requires all three upstream declarations to occur and rejects axioms outside the list above.
+3. Lean elaborates [LinkedWitt.lean](LinkedWitt.lean) against this checked module. The two hypotheses are instantiated with the same range predicate. The proof of `rangeTop` supplies the number-field interpolation instance explicitly. The script then traverses the dependencies of these conclusions, requires all three upstream declarations to occur and rejects axioms outside the list above.
 
 The selector is specific to this pinned proof export. It neither constructs Lean terms nor adds declarations to an environment. The generated binary modules and the proof archive are local build products.

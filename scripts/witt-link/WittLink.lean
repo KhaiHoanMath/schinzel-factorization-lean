@@ -59,7 +59,9 @@ private def audit : IO Unit := do
     `Schinzel.Witt.LineAtlas.affineVanishing,
     `Schinzel.Witt.LineAtlas.asymmetric_height_unconditional,
     `Schinzel.Witt.LineAtlas.critical_loss_unconditional,
-    `Schinzel.Witt.LineAtlas.critical_values_isLittleO
+    `Schinzel.Witt.LineAtlas.critical_values_isLittleO,
+    `Schinzel.Witt.LineAtlas.surviving_contacts_isLittleO,
+    `Schinzel.Witt.ArithmeticPlaces.grouped_contact_le
   ]
   let mut seen : NameSet := {}
   let mut axioms : NameSet := {}
