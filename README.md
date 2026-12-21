@@ -388,6 +388,14 @@ LEAN_NUM_THREADS=1 lake env lean --run scripts/Replay.lean
 
 [Replay.lean](scripts/Replay.lean) reads the project modules and replays them against their external imports using Lean’s own kernel. It does not independently recheck mathlib.
 
+For an independent kernel check of the library after building, run
+
+```bash
+bash scripts/nanoda.sh
+```
+
+[The script](scripts/nanoda.sh) uses Python 3 and the compiler and Nanoda binary bundled with the pinned Linux Lean toolchain. [Export.lean](scripts/Export.lean) selects declarations by project module and includes their transitive dependencies, including the mathlib proofs used. Compiler-generated unsafe or partial runtime declarations are listed separately and omitted from the proof export. The temporary export requires about a gigabyte of space. Nanoda rejects axioms outside the same three-name list. This checks the exported proof terms. The mathematical interpretation of the definitions and the hypotheses of the conditional results still require review.
+
 ## Manuscript
 
 The [PDF](paper/Schinzel-Theorem-A.pdf) was built from the [source](paper/Schinzel-Theorem-A.tex) with pdfLaTeX. Run pdfLaTeX three times in the `paper` directory to resolve the table of contents and cross-references.
