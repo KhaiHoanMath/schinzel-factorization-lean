@@ -63,6 +63,7 @@ public import Schinzel.DegreeEscape
 public import Schinzel.Descent
 public import Schinzel.DeterminantProduct
 public import Schinzel.DiscriminantComparison
+public import Schinzel.DiscriminantHeight
 public import Schinzel.DiscriminantScale
 public import Schinzel.DistinctPowers
 public import Schinzel.Dobrowolski
@@ -132,6 +133,7 @@ public import Schinzel.LogRange
 public import Schinzel.LogRegularity
 public import Schinzel.LogRule
 public import Schinzel.LogTransfer
+public import Schinzel.LowerTruncation
 public import Schinzel.MahlerPower
 public import Schinzel.MeasureHeight
 public import Schinzel.MinimalGap
@@ -212,6 +214,7 @@ public import Schinzel.RootGauss
 public import Schinzel.RootHeightExponent
 public import Schinzel.RootIntersection
 public import Schinzel.RootNorm
+public import Schinzel.RowBound
 public import Schinzel.Saturate
 public import Schinzel.SaturatedGcd
 public import Schinzel.SaturatedLines
@@ -255,11 +258,15 @@ public import Schinzel.TraceLine
 public import Schinzel.TracePolynomial
 public import Schinzel.TraceSymmetric
 public import Schinzel.TransferRelations
+public import Schinzel.TruncationBasis
+public import Schinzel.TruncationDiscriminant
+public import Schinzel.TruncationPair
 public import Schinzel.TwistAvoid
 public import Schinzel.TwistProduct
 public import Schinzel.UniformPrimes
 public import Schinzel.Uniformity
 public import Schinzel.UnitObstruction
+public import Schinzel.UpperTruncation
 public import Schinzel.VertexProduct
 public import Schinzel.WeakDescent
 public import Schinzel.Witt

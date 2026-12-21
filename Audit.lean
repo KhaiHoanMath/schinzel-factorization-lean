@@ -164,6 +164,12 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.archimedean_comparison
 #print axioms Schinzel.discriminant_upper
 
+#print axioms Schinzel.truncation_at_root
+#print axioms Schinzel.truncation_eval_bound
+#print axioms Schinzel.truncation_det_ne_zero
+#print axioms Schinzel.factor_discriminant_bound
+#print axioms Schinzel.discriminantHeight_le
+
 open Lean in
 run_cmd do
   let env ← getEnv
