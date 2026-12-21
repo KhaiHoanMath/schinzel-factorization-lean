@@ -6,7 +6,7 @@
 
 [Manuscript (PDF)](paper/Schinzel-Theorem-A.pdf) · [LaTeX source](paper/Schinzel-Theorem-A.tex) · [Lean library](Schinzel.lean) · [Axiom audit](Audit.lean)
 
-**Proof status.** The [linked Lean proof](scripts/witt-link/LinkedWitt.lean) establishes the **root-discriminant lower bound in every dimension** and **both conclusions of Theorem A in two variables over every number field**, including reciprocal equations. The unrestricted theorem in higher dimensions remains conditional on [a geometric estimate on surfaces](#the-remaining-surface-estimate).
+**Proof status.** The [linked Lean proof](scripts/witt-link/LinkedWitt.lean) establishes the **root-discriminant lower bound in every dimension** and **Theorem A for every support of affine rank at most two over any number field**, including reciprocal equations in arbitrarily many variables. The unrestricted theorem in higher dimensions remains conditional on [a geometric estimate on surfaces](#the-remaining-surface-estimate). A separate argument reduces that estimate to [three local splitting statements](LOCAL-SPLITTING.md).
 
 | Result | Lean declaration | Where it is checked |
 | --- | --- | --- |
@@ -14,9 +14,11 @@
 | Nonreciprocal equations in every dimension over totally real fields, and two related criteria | [`theoremA_nonreciprocal`, `theoremA_cm_nonreciprocal`, `theoremA_normDisjoint`](Schinzel/CommonFactorization.lean) | Ordinary build |
 | Root-discriminant estimate in all ranks at least two | `root_discriminant_lower_bound` | Linked build |
 | Theorem A in the plane | `theoremA_two` | Linked build |
+| Arbitrarily many variables with support of affine rank at most two | `theoremA_support_rank_le_two` | Linked build |
 | Theorem A in all dimensions, assuming `SurfaceBounds K n` | `theoremA_of_surface_contacts` | Linked build |
+| Theorem A from local splitting in two base variables | `theoremA_of_local_splitting` | Linked build |
 
-All declaration names in the table are in the namespace `Schinzel`. [Descent.lean](Schinzel/Descent.lean) defines `TheoremA` and `Conclusion`. The distinction between the two builds matters. The ordinary build and the GitHub badge check the reduction from the two upstream Witt statements. The [separate verification command](scripts/witt-link/README.md) replays their proofs from the public ABC export and checks the resulting theorems. The surface estimate is still required after that step.
+All declaration names in the table are in the namespace `Schinzel`. [Descent.lean](Schinzel/Descent.lean) defines `TheoremA` and `Conclusion`. The distinction between the two builds matters. The ordinary build and the GitHub badge check the reduction from the two upstream Witt statements. The [separate verification command](scripts/witt-link/README.md) replays their proofs from the public ABC export and checks the resulting theorems. Only the higher-rank argument needs the surface estimate.
 
 ## The question
 
@@ -29,6 +31,19 @@ In [Specialization.lean](Schinzel/Specialization.lean), `Induces F a U b l` uses
 * [TorsionZeros.lean](Schinzel/TorsionZeros.lean) characterizes $P^\circ$ through its geometric zeros, including multiplicities. [TestLine.lean](Schinzel/TestLine.lean) constructs admissible directions in prescribed residue classes.
 
 ## Unconditional cases in any dimension
+
+### Support of affine rank at most two
+
+Take the integral span of the differences of **all** exponents in the support. Its rank is the affine dimension of the Newton polytope. [SupportRank.lean](Schinzel/SupportRank.lean) proves that a unimodular change of variables followed by removal of an unused coordinate cannot increase this rank. Iteration reduces every equation of affine rank at most two to the one-variable or plane theorem. The linked result has the following statement for arbitrary ambient dimension $n$.
+
+```lean
+theorem theoremA_support_rank_le_two {F : Laurent K n}
+    (hi : Irreducible F) (ht : NonTorsion F)
+    (hr : Module.finrank ℤ (supportDifferences F) ≤ 2) : Conclusion F
+```
+
+The prescribed image lattice in `Conclusion` applies when the equation has full rank and $n\ge2$. For a polygon in a larger ambient space this theorem gives the finite factorization rule.
+
 
 [AffineLine.lean](Schinzel/AffineLine.lean) proves `Schinzel.theoremA_onLine` when the exponents are of the form $o+md$ for fixed integral vectors $o,d$ and integers $m$. Both positive and negative exponents are allowed. For example, an equation in the single character $X^3Y^{-5}Z^2$ falls within this case, provided it is irreducible and nontorsion.
 
@@ -225,9 +240,9 @@ The equivalent statement asks for irreducibility of $J_a^\circ$ for every full-r
 
 [PrimitiveFactorization.lean](Schinzel/PrimitiveFactorization.lean) also proves a second formulation. In the **first** assertion of Theorem A, restrict to primitive directions and allow a different nonsingular matrix for each direction, with no bound on its determinant. Keeping the other hypotheses and the full induced factorization, this is already equivalent to both assertions of Theorem A. The result is `theoremA_iff_primitive_factorization`. The descent uses [StableExtend.lean](Schinzel/StableExtend.lean) and [PrimitiveLift.lean](Schinzel/PrimitiveLift.lean). Adding an unused variable preserves stability, and adjoining a suitable coordinate makes an arbitrary nonzero direction primitive while avoiding the exceptional hyperplanes.
 
-Over a totally real field [PrimitiveReciprocal.lean](Schinzel/PrimitiveReciprocal.lean) proves that it suffices to exclude reciprocal irreducible divisors of degree at most half the core degree. If $J$ is nonreciprocal, [ReciprocalDegree.lean](Schinzel/ReciprocalDegree.lean) shows that a single nonreciprocal irreducible factor accounts for an arbitrarily large proportion of the core degree. This still leaves the possibility of a small reciprocal divisor in higher dimension.
+Over a totally real field [PrimitiveReciprocal.lean](Schinzel/PrimitiveReciprocal.lean) proves that it suffices to exclude reciprocal irreducible divisors of degree at most half the core degree. If $J$ is nonreciprocal, [ReciprocalDegree.lean](Schinzel/ReciprocalDegree.lean) shows that a single nonreciprocal irreducible factor accounts for an arbitrarily large proportion of the core degree. The degree estimate alone allows a small reciprocal divisor. The all-rank common-zero theorem excludes one under the nonreciprocity hypotheses above.
 
-For the **plane over a totally real field**, [TraceLine.lean](Schinzel/TraceLine.lean) proves `theoremA_plane_iff_trace`. Only reciprocal full-rank irreducibles on primitive stable lines remain. On these lines, outside finitely many hyperplanes, the core is associated to $g(T+T^{-1})$, and it is irreducible exactly when $g$ is irreducible over $K$. To see why the substitution creates no extra splitting, a factorization would give a reciprocal factor by the partial reversal argument. After centring, that factor is itself a polynomial in $T+T^{-1}$. A Bézout identity in the trace variable now rules out a proper factor when $g$ is irreducible. The forward implication of `theoremA_plane_iff_trace` now gives the trace criterion from the linked plane theorem.
+For the **plane over a totally real field**, [TraceLine.lean](Schinzel/TraceLine.lean) proves `theoremA_plane_iff_trace`. The trace test concerns reciprocal full-rank irreducibles on primitive stable lines. On these lines, outside finitely many hyperplanes, the core is associated to $g(T+T^{-1})$, and it is irreducible exactly when $g$ is irreducible over $K$. To see why the substitution creates no extra splitting, a factorization would give a reciprocal factor by the partial reversal argument. After centring, that factor is itself a polynomial in $T+T^{-1}$. A Bézout identity in the trace variable now rules out a proper factor when $g$ is irreducible. The forward implication of `theoremA_plane_iff_trace` now gives the trace criterion from the linked plane theorem.
 
 For CM fields the residual plane test concerns primitive directions of conjugate-reciprocal equations. For arbitrary number fields [PrimitiveReciprocal.lean](Schinzel/PrimitiveReciprocal.lean) restricts the plane test to equations failing at least one norm separation condition.
 
@@ -248,7 +263,7 @@ $r\big(d\log N-D_K(H)+2d h_1(G)\big)\le dU,\qquad
 
 then $d\ge 4N/5$. This excludes a divisor of degree at most half the degree of the specialization, which is at most $N+L\le 3N/2$. The constants are sufficient for the proof and have not been optimized.
 
-[PlaneSections.lean](Schinzel/PlaneSections.lean) applies this estimate to a polynomial representing the nontorsion part on a primitive stable line. A uniform lower cutoff on divisor degrees is allowed by [DegreeEscape.lean](Schinzel/DegreeEscape.lean). The result is conditional.
+[PlaneSections.lean](Schinzel/PlaneSections.lean) applies this estimate to a polynomial representing the nontorsion part on a primitive stable line. A uniform lower cutoff on divisor degrees is allowed by [DegreeEscape.lean](Schinzel/DegreeEscape.lean). This implication is conditional on the existence of the sections.
 
 ```lean
 theorem theoremA_of_plane_sections
@@ -329,7 +344,23 @@ and every geometric root of $f$ is a multiple zero of $A(T,T^B)$. The divisibili
 theorem theoremA_of_surface_contacts (hg : SurfaceBounds K n) : TheoremA K n
 ```
 
-**Geometry, starting in rank three.** [ToricAbsolute.lean](Schinzel/ToricAbsolute.lean) isolates a purely geometric question. Over the algebraic closure suppose $F$ has full rank, width bounded by $D\ge2$ and remains irreducible under every nonsingular monomial substitution. For $0<\lVert d\rVert_\infty\le D$ and $r$ having no nonzero integral relation of sup norm at most $D^A$, one needs irreducibility of $F(x^r Z^d)$ in the Laurent variable $Z$ over the rational function field in $x$. The exponent must work uniformly in the coefficients. The proof of `GeometricToricBertini.descend` passes from this assertion to the arithmetic statement in [ToricBertini.lean](Schinzel/ToricBertini.lean) via the second Smith cover, separation of geometric components and descent. [ToricBinary.lean](Schinzel/ToricBinary.lean) handles rank two unconditionally.
+### Reduction to local splitting
+
+In the second approach [ToricLocalSheets.lean](Schinzel/ToricLocalSheets.lean) derives this estimate without an intersection pairing. Put $Y=X^B(1+t)$ and lift two coprime central factors in the parameter $t$. A sheet through the corner lies on one of these factors. Three local assertions suffice.
+
+| Hypothesis of `theoremA_of_local_splitting` | What it asks |
+| --- | --- |
+| [`GeometricBranch`](Schinzel/ToricSplittingCriterion.lean) | An irreducible monic equation of degree at least three over the two-variable complete local ring, with normal-crossing discriminant and no simple residual root, has one root after a power substitution. |
+| [`TwoEndSplitting`](Schinzel/ToricLocalSplitting.lean) | When the derivative resultant retains its support in the longitudinal variable upon setting $t=0$, the roots split locally with regular coefficients at zero and a common pole bound at infinity. |
+| [`CrossingSplitting`](Schinzel/ToricMovingSplit.lean) | At a transverse intersection there is a local coordinate change preserving $t$ in which the roots split with integral coefficients. |
+
+The [local proof guide](LOCAL-SPLITTING.md) explains the mathematical deductions from Abhyankar–Jung. These three inputs remain hypotheses in Lean. [IntermediateIrreducibleAJ.lean](Schinzel/IntermediateIrreducibleAJ.lean) handles reduction to irreducible factors, degree two and simple residual roots. [IntermediateKummerRoot.lean](Schinzel/IntermediateKummerRoot.lean) also handles $Z^d-a$ for every $d\ge2$.
+
+From these hypotheses, [ToricPointwise.lean](Schinzel/ToricPointwise.lean) proves that only contacts can contribute to the denominator. [ToricSheetDenominator.lean](Schinzel/ToricSheetDenominator.lean) clears the first $R$ transverse coefficients by $f^{2R}$, with numerator degrees at most $c+2R\deg f$. If the contact divisor were too small, [ToricApproximation.lean](Schinzel/ToricApproximation.lean) would produce a nonzero auxiliary polynomial of degree less than $d$ in the integral generator and high transverse order on the sheet. [ToricGraphGap.lean](Schinzel/ToricGraphGap.lean) transfers this vanishing to the corner, forcing the order of a nonzero eliminant to exceed its degree. This proves the factor $128d^5$ in the estimate.
+
+### From the surface estimate to the required sections
+
+[ToricAbsolute.lean](Schinzel/ToricAbsolute.lean) isolates a purely geometric question. Over the algebraic closure suppose $F$ has full rank, width bounded by $D\ge2$ and remains irreducible under every nonsingular monomial substitution. For $0<\lVert d\rVert_\infty\le D$ and $r$ having no nonzero integral relation of sup norm at most $D^A$, one needs irreducibility of $F(x^r Z^d)$ in the Laurent variable $Z$ over the rational function field in $x$. The exponent must work uniformly in the coefficients. The proof of `GeometricToricBertini.descend` passes from this assertion to the arithmetic statement in [ToricBertini.lean](Schinzel/ToricBertini.lean) via the second Smith cover, separation of geometric components and descent. [ToricBinary.lean](Schinzel/ToricBinary.lean) handles rank two unconditionally.
 
 Three steps connect this statement with the plane criterion.
 
@@ -391,7 +422,7 @@ Here is a global proof of the comparison in Section 4.1. Choose an integral mult
 * **Section 4.7.** [GridConvolutionPhase.lean](Schinzel/GridConvolutionPhase.lean) corrects the fractional shift using a finite de la Vallée Poussin multiplier. Its operator norm is at most two and its support lies within radius $3P$ of zero. Summing the error over a period avoids a pointwise approximation assumption at the cut. [GridWeighted.lean](Schinzel/GridWeighted.lean) compares the input and output weights by integrating their level sets.
 
   [GridRoundedSheets.lean](Schinzel/GridRoundedSheets.lean) proves both frequency estimates, including the window across zero. [GridSheetConclusion.lean](Schinzel/GridSheetConclusion.lean) gives the asymptotic degree estimate and a finite criterion excluding a factor of half the total degree or less. [PlaneDiscriminant.lean](Schinzel/PlaneDiscriminant.lean) combines these estimates for the actual divisor. [PlaneSmallErrors.lean](Schinzel/PlaneSmallErrors.lean) controls the errors by the loss in the discriminant. [PlaneAsymptotic.lean](Schinzel/PlaneAsymptotic.lean) uses the order cutoff from [IndexedOrder.lean](Schinzel/IndexedOrder.lean) to obtain the asymptotic theorem above.
-* **Higher dimensions.** The [surface estimate](#the-remaining-surface-estimate) is the outstanding hypothesis in the linked theorem.
+* **Higher dimensions.** The [surface estimate](#the-remaining-surface-estimate) or the [local hypotheses](#reduction-to-local-splitting) suffice for the linked theorem.
 
 ## Reproduce the checks
 

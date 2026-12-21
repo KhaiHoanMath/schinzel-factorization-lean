@@ -1,6 +1,6 @@
 import UpstreamWitt
 import Schinzel.WittBadPrimes
-import Schinzel.RamificationComplete
+import Schinzel.ToricSplittingCriterion
 
 /-!
 # The four-chart height estimate from the checked Witt theorem
@@ -196,7 +196,7 @@ end Schinzel.Critical.Chart
 
 namespace Schinzel
 
-open NumberField Real LaurentPolynomial Witt.LineAtlas WittVanishing
+open NumberField Real LaurentPolynomial Witt.LineAtlas WittVanishing Toric
 universe v
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
@@ -227,6 +227,35 @@ remains as a hypothesis for the unrestricted theorem. -/
 theorem theoremA_of_surface_contacts (hg : SurfaceBounds K n) : TheoremA K n :=
   theoremA_of_witt_surfaces (fun _ => InVanishingRange) rangeTop affineTheorem hg
 
+/-- The ambient dimension is arbitrary. The affine dimension of
+the support is at most two. -/
+theorem theoremA_support_rank_le_two {F : Laurent K n}
+    (hi : Irreducible F) (ht : NonTorsion F)
+    (hr : Module.finrank ℤ (supportDifferences F) ≤ 2) : Conclusion F :=
+  conclusion_of_plane (theoremA_two K) hi ht hr
+
+/-- The remaining local hypotheses contain no uniform numerical
+estimates for families of global sections. -/
+theorem theoremA_of_local_geometry
+    (ha : OverTower AbhyankarJung (AlgebraicClosure K) (n-1))
+    (he : OverTower EndRegularity (AlgebraicClosure K) (n-1))
+    (ht : OverTower CrossingRegularity (AlgebraicClosure K) (n-1)) :
+    TheoremA K n :=
+  theoremA_of_surface_contacts (surfaceBounds_of_local_towers ha he ht)
+
+/-- Local conditions on the original polynomial suffice. The
+last two assertions ask for splittings over extensions of local
+fields, independently of any factorization along the graph. -/
+theorem theoremA_of_local_splitting
+    (ha : OverTower GeometricBranch (AlgebraicClosure K) (n-1))
+    (he : OverTower TwoEndSplitting (AlgebraicClosure K) (n-1))
+    (ht : OverTower CrossingSplitting (AlgebraicClosure K) (n-1)) :
+    TheoremA K n :=
+  theoremA_of_surface_contacts (surfaceBounds_of_local_splitting ha he ht)
+
+#print axioms theoremA_of_local_splitting
+#print axioms theoremA_support_rank_le_two
+#print axioms theoremA_of_local_geometry
 #print axioms rational_ramification
 #print axioms root_discriminant_lower_bound
 #print axioms theoremA_two

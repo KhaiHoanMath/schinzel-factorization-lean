@@ -26,9 +26,12 @@ The linked module also checks the following declarations.
 | `Schinzel.rational_ramification` | Root-discriminant estimate for rational equations of full rank at least two. |
 | `Schinzel.root_discriminant_lower_bound` | The estimate over arbitrary number fields and in every number field containing the root. |
 | `Schinzel.theoremA_two` | Both assertions of Theorem A for two variables over any number field. |
+| `Schinzel.theoremA_support_rank_le_two` | Theorem A for equations of affine support rank at most two in any dimension. |
 | `Schinzel.theoremA_of_surface_contacts` | Both assertions in arbitrary dimension under the geometric hypothesis `Schinzel.SurfaceBounds K n`. |
+| `Schinzel.theoremA_of_local_geometry` | The same conclusion given a corner root and regularity at the ends and transverse crossings. |
+| `Schinzel.theoremA_of_local_splitting` | The same conclusion given local splitting conditions on the original cover. |
 
-Only the last row requires the [surface estimate](../../README.md#the-remaining-surface-estimate).
+The last three rows give alternative **conditional** statements. The [local proof guide](../../LOCAL-SPLITTING.md) describes the formalization that remains.
 
 ## Reproduce the link
 
@@ -46,7 +49,7 @@ A second check with the independent Nanoda kernel bundled with the pinned Linux 
 bash scripts/witt-link/nanoda.sh
 ```
 
-This exports the five conclusions beginning with `affineVanishing`, the grouped contact estimate and all five declarations of the second table together with their dependencies. It checks the local proofs, the imported ABC proof terms and their library dependencies in a single proof export. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
+The [exporter](../Export.lean) with `--linked` selects all safe declarations of the project and `LinkedWitt` by module. This checks their proof terms, the imported Witt proofs and their library dependencies together. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Proof source and checks
 

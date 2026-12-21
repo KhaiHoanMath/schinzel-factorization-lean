@@ -383,6 +383,33 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.theoremA_plane_of_witt
 #print axioms Schinzel.theoremA_of_witt_surfaces
 
+#print axioms Schinzel.FullRank.finrank_supportDifferences
+#print axioms Schinzel.conclusion_of_support_rank_le
+#print axioms Schinzel.conclusion_of_plane
+#print axioms Schinzel.Toric.sheet_approximation
+#print axioms Schinzel.Toric.LocalSheets.contact
+#print axioms Schinzel.Toric.OrdinaryModel.central_branch
+#print axioms Schinzel.Toric.contact_of_local_regularity
+#print axioms Schinzel.Toric.cornerRoots_of_abhyankar
+#print axioms Schinzel.Toric.surface_of_local_towers
+#print axioms Schinzel.surfaceBounds_of_local_towers
+#print axioms Schinzel.theoremA_of_witt_local_towers
+
+#print axioms Schinzel.Toric.quadratic_crossings
+#print axioms Schinzel.Toric.cornerRoots_of_higher
+#print axioms Schinzel.Toric.exists_small_expansion
+#print axioms Schinzel.Toric.VerticalSplitting.ends
+#print axioms Schinzel.Toric.TwoEndSplitting.regularity
+#print axioms Schinzel.Toric.CrossingSplitting.regularity
+#print axioms Schinzel.surfaceBounds_of_local_splitting
+
+#print axioms Schinzel.Toric.cornerRoots_of_irreducible
+#print axioms Schinzel.Toric.seriesRoot_of_irreducible
+#print axioms Schinzel.Toric.movingChart_of_coordinate
+#print axioms Schinzel.Toric.movingSplit_of_coordinate
+
+#print axioms Schinzel.Toric.kummer_seriesRoot
+
 open Lean in
 run_cmd do
   let env ← getEnv

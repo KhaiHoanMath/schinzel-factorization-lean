@@ -66,6 +66,9 @@ private def audit : IO Unit := do
     `Schinzel.root_discriminant_lower_bound,
     `Schinzel.theoremA_two,
     `Schinzel.theoremA_of_surface_contacts,
+    `Schinzel.theoremA_of_local_splitting,
+    `Schinzel.theoremA_support_rank_le_two,
+    `Schinzel.theoremA_of_local_geometry,
     `Schinzel.Witt.ArithmeticPlaces.grouped_contact_le
   ]
   let mut seen : NameSet := {}
