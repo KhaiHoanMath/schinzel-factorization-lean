@@ -16,7 +16,7 @@
 
 [WittOtherContacts.lean](../../Schinzel/WittOtherContacts.lean) bounds the charge for each contact of order at least two by twice its excess. The theorem `Schinzel.Witt.ArithmeticPlaces.grouped_contact_le` sums the local inequality for grouped roots at the finite places. [WittBadPrimes.lean](../../Schinzel/WittBadPrimes.lean) charges ramified primes to the different and nonunits to the heights of the specified elements.
 
-The intermediate result `surviving_contacts_isLittleO` takes the point counts, the degree, height and root-discriminant estimates and the simple-contact criterion as hypotheses. The complete arithmetic proof constructs the critical points and bounds their contributions. See the [proof guide](../../README.md#the-root-discriminant-estimate-in-every-dimension).
+The intermediate result `surviving_contacts_isLittleO` takes the point counts, the degree, height and root-discriminant estimates and the simple-contact criterion as hypotheses. The complete arithmetic proof constructs the critical points and bounds their contributions. See the [proof guide](../../RESULTS.md#the-root-discriminant-estimate-in-every-dimension).
 
 The linked module also checks the following declarations.
 

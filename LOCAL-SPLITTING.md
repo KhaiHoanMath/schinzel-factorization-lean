@@ -96,4 +96,4 @@ The moving coordinate matters. At a branch point, adjoining a fractional power o
 
 ## From local splitting to Theorem A
 
-[The three local deductions](Schinzel/ToricAbhyankar.lean) apply at every stage of the finite tower. [LocalSheets.contact](Schinzel/ToricLocalSheets.lean) and [sheet_approximation](Schinzel/ToricApproximation.lean) give the required lower bound on the contact divisor. The [surface argument](README.md#the-surface-estimate) supplies the geometric sections. Finally, [the linked theorem](scripts/witt-link/LinkedWitt.lean) combines these sections with the arithmetic estimates over number fields.
+[The three local deductions](Schinzel/ToricAbhyankar.lean) apply at every stage of the finite tower. [LocalSheets.contact](Schinzel/ToricLocalSheets.lean) and [sheet_approximation](Schinzel/ToricApproximation.lean) give the required lower bound on the contact divisor. The [surface argument](RESULTS.md#the-surface-estimate) supplies the geometric sections. Finally, [the linked theorem](scripts/witt-link/LinkedWitt.lean) combines these sections with the arithmetic estimates over number fields.
