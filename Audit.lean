@@ -170,6 +170,27 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.factor_discriminant_bound
 #print axioms Schinzel.discriminantHeight_le
 
+#print axioms Schinzel.Witt.ArithmeticPlaces.numberField_cover
+#print axioms Schinzel.Witt.ArithmeticPlaces.numberField_approximation
+#print axioms Schinzel.Witt.ArithmeticPlaces.asymmetric_of_vanishing
+#print axioms Schinzel.discriminantHeight_le_factor
+#print axioms Schinzel.evaluationSquare_map
+#print axioms Schinzel.resultant_width
+#print axioms Schinzel.separate_strip
+#print axioms Schinzel.complete_evaluation_matrix
+#print axioms Schinzel.CyclicData.matrix
+#print axioms Schinzel.CyclicData.all_places
+#print axioms Schinzel.CyclicData.indexed_minor
+#print axioms Schinzel.PlaneData.discriminant_le
+#print axioms Schinzel.PlaneData.cover_family
+#print axioms Schinzel.powerLine_height_div
+#print axioms Schinzel.exceptional_fibre_count
+#print axioms Schinzel.normalized_plane_coefficient_lower
+#print axioms Schinzel.conjugates_abs_log_le
+#print axioms Schinzel.fibre_order
+#print axioms Schinzel.fibre_laurent_primitive
+#print axioms Schinzel.fibreLoss_bound_map
+
 open Lean in
 run_cmd do
   let env ← getEnv

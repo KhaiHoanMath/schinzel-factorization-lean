@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Polynomial.Inductions
 namespace Schinzel
 open Polynomial
 
-variable {K : Type*} [Field K]
+variable {K : Type*} [Semiring K]
 
 /-- Delete the terms of degree below `k` and shift the remaining
 coefficients down by `k`. -/
