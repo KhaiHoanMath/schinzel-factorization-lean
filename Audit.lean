@@ -222,6 +222,43 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.Grid.SheetBounds.excludes_smaller_factor
 #print axioms Schinzel.Grid.degree_via_sheets
 
+#print axioms Schinzel.Witt.LineAtlas.asymmetric_of_range_and_vanishing
+#print axioms Schinzel.Witt.LineAtlas.affine_of_range_and_vanishing
+#print axioms Schinzel.bounded_fibre_partition
+#print axioms Schinzel.Grid.assign_patch_grid
+#print axioms Schinzel.Grid.GridEquation.cover_power
+#print axioms Schinzel.Grid.grid_motion_dual
+#print axioms Schinzel.Grid.sheetGain_moved
+#print axioms Schinzel.Grid.sheetLoss_moved
+#print axioms Schinzel.Grid.SheetBounds.excludes_half
+#print axioms Schinzel.PlaneData.retain_labels
+
+#print axioms Schinzel.Witt.LineAtlas.critical_loss_bound
+#print axioms Schinzel.Grid.assign_grid_plane
+#print axioms Schinzel.PlaneData.indexed_family
+#print axioms Schinzel.IndexedDivisor.power
+#print axioms Schinzel.IndexedDivisor.row_card
+#print axioms Schinzel.IndexedDivisor.approximate_patches_size
+#print axioms Schinzel.IndexedDivisor.approximants
+#print axioms Schinzel.IndexedDivisor.matrix_approx
+#print axioms Schinzel.IndexedDivisor.sheets
+#print axioms Schinzel.PlaneData.degree_of_discriminant
+#print axioms Schinzel.PlaneData.irreducible_of_discriminant
+#print axioms Schinzel.PlaneData.irreducible_of_estimates
+#print axioms Schinzel.fibre_approx_open
+#print axioms Schinzel.fibre_cut_norm
+#print axioms Schinzel.Grid.estimate_of_fibre
+#print axioms Schinzel.IndexedDivisor.scalar_bounds_of_minor
+#print axioms Schinzel.PlaneScale.of_powers
+
+#print axioms Schinzel.PlaneData.degree_lower
+#print axioms Schinzel.PlaneBudget.of_small_errors
+#print axioms Schinzel.PlaneData.large_degree
+#print axioms Schinzel.plane_degree_equivalent
+#print axioms Schinzel.PlaneSection.irreducible
+#print axioms Schinzel.PlaneSections.primitive
+#print axioms Schinzel.theoremA_of_plane_sections
+
 open Lean in
 run_cmd do
   let env ← getEnv

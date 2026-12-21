@@ -8,6 +8,8 @@
 
 **Status.** The unrestricted proof of Theorem A remains incomplete. Lean proves the [common-zero theorem in three variables](#three-variables-and-the-common-zero-theorem) over every number field. This gives Theorem A for nonreciprocal equations over totally real fields through dimension three, with companion results for CM fields and for the rational norm. In higher ranks these factorization results hold [with a size bound on the primitive direction](#factorization-in-every-rank-with-a-size-bound). The [reciprocal case on primitive stable lines](#what-remains-on-primitive-lines) is still open in this formalization, even in the plane.
 
+**The main degree theorem of Section 4 is proved in Lean.** [PlaneAsymptotic.lean](Schinzel/PlaneAsymptotic.lean) proves the manuscript's degree comparison, including the choice of all auxiliary parameters. It uses the discriminant lower bound as a hypothesis. [PlaneSections.lean](Schinzel/PlaneSections.lean) explains exactly what one must still prove to apply the comparison on general primitive lines.
+
 ## The question
 
 Write $F_a(T)=F(T^{a_1},\ldots,T^{a_n})$ and let $P^\circ$ denote the quotient of $P$ by all its torsion factors, taken with multiplicity. Can a finite list of monomial substitutions account for every irreducible factor of $F_a^\circ$ when $a$ has no short integral relation?
@@ -213,6 +215,30 @@ For CM fields the residual plane test concerns primitive directions of conjugate
 
 [StripTest.lean](Schinzel/StripTest.lean) counts forbidden strips in a prescribed residue class. [TransferRelations.lean](Schinzel/TransferRelations.lean) proves the two transfers of short relations through rectangular matrices and estimates the norm after removal of the common coordinate divisor. These are steps in the rank induction of §7.5.
 
+### From a large discriminant to irreducibility
+
+Fix a number field $K$. In the notation of the manuscript let $F=G_0$ divide $G$, let $n=\deg_y F>0$, and suppose $F$ is divisible by neither coordinate. Write $N=nB$ and $Q=\lfloor N^{\sigma/1000}\rfloor$ for a fixed $\sigma>0$. Suppose $N$ tends to infinity, $h_1(G)$ stays bounded and $\deg_x G\le L\le B N^{-\sigma}$ with $L\ge1$. Assume that $F(x,x^{B\bmod q}z^q)$ is Laurent irreducible for $1\le q\le Q$. For a squarefree divisor $H$ of $F(T,T^B)$ with $H(0)\ne0$ and $d=\deg H>0$, the theorem `plane_degree_equivalent` gives
+
+$D_K(H)\ge (1-o(1))d\log N \quad\Longrightarrow\quad d\sim N.$
+
+The polynomials and degrees may vary along any filter. The proof uses a single complex embedding and a single set of root labels for all $q$. After restricting a determinant to those labels, the subset of columns and the additional points used to complete the sheets may depend on $q$.
+
+The finite form [PlaneRange.lean](Schinzel/PlaneRange.lean) is useful for factorization. Let $r=[K:\mathbb Q]$ and choose $U\ge\max(1,rh_1(G))$. Under the explicit size conditions in `PlaneRange`, if
+
+$r\big(d\log N-D_K(H)+2d h_1(G)\big)\le dU,\qquad
+25550\cdot10^{12}U\le\log Q,$
+
+then $d\ge 4N/5$. This excludes a divisor of degree at most half the degree of the specialization, which is at most $N+L\le 3N/2$. The constants are sufficient for the proof and have not been optimized.
+
+[PlaneSections.lean](Schinzel/PlaneSections.lean) applies this estimate to a polynomial representing the nontorsion part on a primitive stable line. A uniform lower cutoff on divisor degrees is allowed by [DegreeEscape.lean](Schinzel/DegreeEscape.lean). The result is conditional.
+
+```lean
+theorem theoremA_of_plane_sections
+    (h : ∀ r : ℕ, 2 ≤ r → r ≤ n → PlaneSections K r) : TheoremA K n
+```
+
+The open input is to produce these plane sections generically, with the required cyclic irreducibility and arithmetic lower bound for the small factors. The proof of the degree comparison itself does not invoke Witt vanishing.
+
 ### From estimates on covers to factorization
 
 [FromCovers.lean](Schinzel/FromCovers.lean) gives a second route, used in `theoremA_of_covers_only`. This theorem replaces the line assertion with explicit sufficient estimates.
@@ -225,9 +251,11 @@ For CM fields the residual plane test concerns primitive directions of conjugate
 
 * **Section 2.** [WittCoordinates.lean](Schinzel/WittCoordinates.lean) proves the two-step obstruction for actual length-two Witt vectors. [WittNonzero.lean](Schinzel/WittNonzero.lean) uses a determinant of successive derivatives for the elimination step. [WittLocal.lean](Schinzel/WittLocal.lean) and [WittHeight.lean](Schinzel/WittHeight.lean) give local estimates and the numerical height deduction. [WittTransfer.lean](Schinzel/WittTransfer.lean) connects the six coordinates of the Witt point to the obstruction. [WittApproximation.lean](Schinzel/WittApproximation.lean) derives the asymmetric bound with exponent $32^{18}$ for the weighted data in [WittPlaces.lean](Schinzel/WittPlaces.lean). [WittArithmetic.lean](Schinzel/WittArithmetic.lean) proves an exact order statement for ideal cosets and constructs a small prime-power denominator avoiding a prescribed integer. [WittApproxIdeal.lean](Schinzel/WittApproxIdeal.lean) constructs the number-field places and the prescribed finite orders. [WittGeometry.lean](Schinzel/WittGeometry.lean) and [WittCovering.lean](Schinzel/WittCovering.lean) prove the archimedean approximation over every number field. In the real subspace of the complex embeddings, a vector pairing integrally with an ideal projects to a trace-dual element. The different gives a lower bound for its norm. Euclidean transference then supplies the required translate. The polynomial loss in the covering radius contributes only a logarithmic term in the degree.
 
-  [WittAtlasData.lean](Schinzel/WittAtlasData.lean) records the selected definitions for the application of Witt vanishing. [WittAtlas.lean](Schinzel/WittAtlas.lean) checks the polynomial sizes, the choice of charts and the first clearing step. In particular `integral_first` proves integrality on the first successor set using the Witt obstruction. In [WittRadical.lean](Schinzel/WittRadical.lean), `asymmetric_height_prime_sums` expresses the estimate using the divisor radical of $x$ and the numerator radical of $x-1$. It has one external arithmetic hypothesis, `AffineVanishing K`, stated for general atlases. The general vanishing theorem has not been linked into this build. No axiom postulates it.
+  [WittAtlasData.lean](Schinzel/WittAtlasData.lean) records the selected definitions for the application of Witt vanishing. [WittAtlas.lean](Schinzel/WittAtlas.lean) checks the polynomial sizes, the choice of charts and the first clearing step. In particular `integral_first` proves integrality on the first successor set using the Witt obstruction. In [WittRadical.lean](Schinzel/WittRadical.lean), `asymmetric_height_prime_sums` expresses the estimate using the divisor radical of $x$ and the numerator radical of $x-1$. [WittSpecialization.lean](Schinzel/WittSpecialization.lean) verifies the range, size and multiplier conditions for the four charts. [WittAbsoluteHeight.lean](Schinzel/WittAbsoluteHeight.lean) proves the change of field and singleton height identities. The endpoint `Witt.LineAtlas.asymmetric_of_range_and_vanishing` takes two explicit arguments, `RangeTop` and `AffineTheorem`, corresponding to `inVanishingRange_top` and `Atlas.affineAbsLogHeight_lt` in the upstream project. The definitions and specializations are checked locally. The upstream proofs have not been linked into the build.
 
   The geometry of numbers, trace duality and selected Witt definitions use material from [lsernau/abc-lean](https://github.com/lsernau/abc-lean/tree/6b1a33c1a32933e35fb9584b09ac00f74f4eea16). The source headers identify the changes. See the upstream [license](third_party/abc-lean/LICENSE), [notice](third_party/abc-lean/NOTICE) and [attribution](third_party/abc-lean/ATTRIBUTION.md).
+
+* **Section 3.** [WittCriticalValues.lean](Schinzel/WittCriticalValues.lean) applies the estimate to a monomial at each critical point and sums the losses. The points may have different fields of definition. The two arithmetic inputs above and bounds for the number of points, degrees, heights and root discriminants remain hypotheses.
 
 ### Discriminants and the cyclic evaluation matrices
 
@@ -244,12 +272,14 @@ For CM fields the residual plane test concerns primitive directions of conjugate
 * **Section 4.4.** If the specialized polynomial loses $b$ degrees and has a gcd of degree $g$ with its derivative, [FibreResultant.lean](Schinzel/FibreResultant.lean) proves the resultant vanishes to order at least $b+g$. [FibreCountPlane.lean](Schinzel/FibreCountPlane.lean) bounds the total algebraic loss on finite sets of overlap at most $r$ by $r(4n-1)L$.
 
   [FibreResultantInduction.lean](Schinzel/FibreResultantInduction.lean) constructs the remaining holomorphic branches on a convex domain. For one puncture it continues a simple germ on half-planes and glues the lifts. With several punctures one cuts the domain into overlapping convex regions, matches the branches over a regular point of the overlap and adds the losses. [FibreBranchPlane.lean](Schinzel/FibreBranchPlane.lean) combines this count with the logarithmic bound from the coefficient height of $G$ to select bounded branches on the discs.
-* **Section 4.5.** [EvaluationSheetEstimate.lean](Schinzel/EvaluationSheetEstimate.lean) starts with the indexed minor and a family of Laurent approximants satisfying the norm and accuracy bounds. It gives the completed Vandermonde estimate. The argument uses row perturbation, Gram determinants and a choice of additional columns on regular polygons. Constructing the approximants with the required band and accuracy on the patches remains open.
-* **Section 4.6.** [GridEnergy.lean](Schinzel/GridEnergy.lean) gives the logarithmic energy and duality arguments. [GridSampling.lean](Schinzel/GridSampling.lean) proves the direct and dual sampling estimates, with constant $360RM$ for occupancy $R$ at scale $1/M$ and frequencies up to $3M$. [GridSamplingLoss.lean](Schinzel/GridSamplingLoss.lean) uses them for the error from omitted and added points.
+
+  [FibrePatchAssign.lean](Schinzel/FibrePatchAssign.lean) solves the logarithmic equation on the patches and counts the grid points lost at the boundaries and on missing branches. [IndexedDivisor.lean](Schinzel/IndexedDivisor.lean) restricts this assignment to the roots of $H$. The resulting theorem `PlaneData.indexed_family` places the lower bound for every minor on this common indexing.
+* **Section 4.5.** [FibreCutNorm.lean](Schinzel/FibreCutNorm.lean) bounds the upper truncations using the complementary expression when the second coordinate has modulus greater than one. [FibreApprox.lean](Schinzel/FibreApprox.lean) constructs one Laurent polynomial for the whole family of patches by joining cutoffs, estimating the Fourier tail and using a complex barrier. [FibrePatchEntry.lean](Schinzel/FibrePatchEntry.lean) verifies the hypotheses on the actual branches. [IndexedEntry.lean](Schinzel/IndexedEntry.lean) recovers the shifts and the sheet characters. [EvaluationSheetEstimate.lean](Schinzel/EvaluationSheetEstimate.lean) then gives the completed Vandermonde estimate by perturbation, Gram determinants and a choice of additional points on regular polygons.
+* **Section 4.6.** [GridEnergy.lean](Schinzel/GridEnergy.lean) gives the logarithmic energy and duality arguments. [GridSampling.lean](Schinzel/GridSampling.lean) proves the direct and dual sampling estimates, with constant $360RM$ for occupancy $R$ at scale $1/M$ and frequencies up to $3M$. [GridSamplingLoss.lean](Schinzel/GridSamplingLoss.lean) uses them for the error from omitted and added points. [GridGainIndexed.lean](Schinzel/GridGainIndexed.lean) controls the radial and angular displacements of the retained roots and returns to the original grid labels.
 * **Section 4.7.** [GridConvolutionPhase.lean](Schinzel/GridConvolutionPhase.lean) corrects the fractional shift using a finite de la Vallée Poussin multiplier. Its operator norm is at most two and its support lies within radius $3P$ of zero. Summing the error over a period avoids a pointwise approximation assumption at the cut. [GridWeighted.lean](Schinzel/GridWeighted.lean) compares the input and output weights by integrating their level sets.
 
-  [GridRoundedSheets.lean](Schinzel/GridRoundedSheets.lean) proves both frequency estimates, including the window across zero. [GridSheetConclusion.lean](Schinzel/GridSheetConclusion.lean) gives the asymptotic degree estimate and a finite criterion excluding a factor of half the total degree or less. The hypotheses are explicit in `SheetBounds`. To apply this to a divisor $H$ one must construct a common grid indexing and establish the discrepancy, energy and loss bounds for the same completed sheets, with sufficiently small total error.
-* **Sections 3, 5–7.** The ramification estimates, effective toric Bertini argument, geometric choice of a plane section and the rest of the higher-rank induction are not yet formalized. The verified estimates above are separate results. The general primitive-line assertion remains open in this development.
+  [GridRoundedSheets.lean](Schinzel/GridRoundedSheets.lean) proves both frequency estimates, including the window across zero. [GridSheetConclusion.lean](Schinzel/GridSheetConclusion.lean) gives the asymptotic degree estimate and a finite criterion excluding a factor of half the total degree or less. [PlaneDiscriminant.lean](Schinzel/PlaneDiscriminant.lean) combines these estimates for the actual divisor. [PlaneSmallErrors.lean](Schinzel/PlaneSmallErrors.lean) controls the errors by the loss in the discriminant. [PlaneAsymptotic.lean](Schinzel/PlaneAsymptotic.lean) uses the order cutoff from [IndexedOrder.lean](Schinzel/IndexedOrder.lean) to obtain the asymptotic theorem above.
+* **Remaining steps in Sections 3 and 5–7.** The general ramification and discriminant comparison, effective toric Bertini argument, geometric choice of a suitable plane section and the full higher-rank induction are still missing.
 
 ## Reproduce the checks
 
@@ -267,6 +297,15 @@ lake env lean Audit.lean
 ```
 
 The audit rejects transitive axiom dependencies outside `propext`, `Classical.choice` and `Quot.sound`. It also prints dependencies for selected endpoints. A successful build checks the statements as written, including every hypothesis of a conditional theorem.
+
+For an additional check of compiled declarations, including private auxiliary lemmas, run the following after the build.
+
+```bash
+ulimit -s 65536
+LEAN_NUM_THREADS=1 lake env lean --run scripts/Replay.lean
+```
+
+[Replay.lean](scripts/Replay.lean) reads the project modules and replays them against their external imports using Lean’s own kernel. It does not independently recheck mathlib.
 
 ## Manuscript
 
