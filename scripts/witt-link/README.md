@@ -16,7 +16,19 @@
 
 [WittOtherContacts.lean](../../Schinzel/WittOtherContacts.lean) bounds the charge for each contact of order at least two by twice its excess. The theorem `Schinzel.Witt.ArithmeticPlaces.grouped_contact_le` sums the local inequality for grouped roots at the finite places. [WittBadPrimes.lean](../../Schinzel/WittBadPrimes.lean) charges ramified primes to the different and nonunits to the heights of the specified elements.
 
-The last theorem needs the point counts, degree bounds and bounds for heights and root discriminants. Its `SimpleContactsBad` hypothesis requires that a surviving contact of order one be ramified or have a nonunit among the coordinates or the listed auxiliary values. The theorem does not construct the critical points or the assignment of roots to them.
+The intermediate result `surviving_contacts_isLittleO` takes the point counts, the degree, height and root-discriminant estimates and the simple-contact criterion as hypotheses. The complete arithmetic proof constructs the critical points and bounds their contributions. See the [proof guide](../../README.md#the-root-discriminant-estimate-in-every-dimension).
+
+The linked module also checks the following declarations.
+
+| Declaration | Conclusion |
+| --- | --- |
+| `Schinzel.Critical.Chart.critical_values_on_chart` | Uniform excess bound for distinct centres on a reduced plane. |
+| `Schinzel.rational_ramification` | Root-discriminant estimate for rational equations of full rank at least two. |
+| `Schinzel.root_discriminant_lower_bound` | The estimate over arbitrary number fields and in every number field containing the root. |
+| `Schinzel.theoremA_two` | Both assertions of Theorem A for two variables over any number field. |
+| `Schinzel.theoremA_of_surface_contacts` | Both assertions in arbitrary dimension under the geometric hypothesis `Schinzel.SurfaceBounds K n`. |
+
+Only the last row requires the [surface estimate](../../README.md#the-remaining-surface-estimate).
 
 ## Reproduce the link
 
@@ -26,7 +38,7 @@ Start in the repository root with the pinned Lean toolchain and the mathlib cach
 bash scripts/witt-link/verify.sh
 ```
 
-The script builds `Schinzel.WittBadPrimes`, downloads a compressed export of about 482 MiB and checks its uncompressed SHA-256 digest. An existing copy is accepted as a command-line argument. The cache and the generated modules are in `.lake/witt-link/`. Rerun the script after changing the imported modules. Keeping this step separate allows the ordinary project build to run without downloading the proof archive.
+The script builds the `Schinzel` library, downloads a compressed export of about 482 MiB and checks its uncompressed SHA-256 digest. An existing copy is accepted as a command-line argument. The cache and the generated modules are in `.lake/witt-link/`. Rerun the script after changing the imported modules. Keeping this step separate allows the ordinary project build to run without downloading the proof archive.
 
 A second check with the independent Nanoda kernel bundled with the pinned Linux Lean toolchain is available after the first command.
 
@@ -34,7 +46,7 @@ A second check with the independent Nanoda kernel bundled with the pinned Linux 
 bash scripts/witt-link/nanoda.sh
 ```
 
-This exports the five conclusions beginning with `affineVanishing` and the grouped contact estimate together with all their dependencies. It checks the local proofs, the imported ABC proof terms and their library dependencies in a single proof export. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
+This exports the five conclusions beginning with `affineVanishing`, the grouped contact estimate and all five declarations of the second table together with their dependencies. It checks the local proofs, the imported ABC proof terms and their library dependencies in a single proof export. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Proof source and checks
 
@@ -43,7 +55,7 @@ The source is [lsernau/abc-lean at commit 6b1a33c](https://github.com/lsernau/ab
 The [MIT verification page](https://math.mit.edu/~drew/abc-lean/) publishes the [Lean proof export](https://math.mit.edu/~drew/abc-lean/exports/abc-solution.ndjson.zst). The digest of the uncompressed file is `fb00ea29eb203478d20426f1186a111804c7858e67c73b8dc361f705be690d91`.
 
 1. [Select.cpp](Select.cpp) follows the types and proof terms of the three upstream declarations. It stops at constants already present in the local Lean environment. A second pass copies the selected records verbatim, keeping the original expression identifiers.
-2. [WittLink.lean](WittLink.lean) parses the records using `LeanExport.parseStream`. It rejects postulates, partial declarations, unsafe declarations and duplicate names. Lean's `Kernel.Environment.replay` checks the declarations in the environment of `Schinzel.WittCriticalValues`. An incompatible local definition or missing dependency causes kernel checking to fail when the corresponding term is used.
+2. [WittLink.lean](WittLink.lean) parses the records using `LeanExport.parseStream`. It rejects postulates, partial declarations, unsafe declarations and duplicate names. Lean's `Kernel.Environment.replay` checks the declarations in the environment of the full `Schinzel` library. An incompatible local definition or missing dependency causes kernel checking to fail when the corresponding term is used.
 3. Lean elaborates [LinkedWitt.lean](LinkedWitt.lean) against this checked module. The two hypotheses are instantiated with the same range predicate. The proof of `rangeTop` supplies the number-field interpolation instance explicitly. The script then traverses the dependencies of these conclusions, requires all three upstream declarations to occur and rejects axioms outside the list above.
 
 The selector is specific to this pinned proof export. It neither constructs Lean terms nor adds declarations to an environment. The generated binary modules and the proof archive are local build products.

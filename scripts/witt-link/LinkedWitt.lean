@@ -1,5 +1,6 @@
 import UpstreamWitt
 import Schinzel.WittBadPrimes
+import Schinzel.RamificationComplete
 
 /-!
 # The four-chart height estimate from the checked Witt theorem
@@ -155,3 +156,80 @@ theorem surviving_contacts_isLittleO {β σ α κ : Type*} {l : Filter β}
 #print axioms surviving_contacts_isLittleO
 
 end Schinzel.Witt.LineAtlas
+
+namespace Schinzel.Critical.Chart
+
+open Real Witt.ArithmeticPlaces Witt.LineAtlas WittVanishing
+variable {ι : Type*} {s : Finset ι} {a a' : ι → ℤ}
+  {B C m : ℕ} (D : Chart s a a' B C) {N M R H : ℝ}
+
+variable {L α : Type*} [Field L] [NumberField L] [Fintype α]
+  {F : α → Type} [∀ r, Field (F r)] [∀ r, NumberField (F r)]
+  {t u : ∀ r, F r} {b c p q v : Vec m} {d : ι → ℚ}
+
+/-- The critical-value bound for an arbitrary finite set of distinct
+centres on a reduced plane. Neither height estimates for the points
+nor bounds for their residue fields are assumed. -/
+theorem critical_values_on_chart (e : ∀ r, F r →+* L)
+    (ha : Set.InjOn a s) (hd : ∀ i ∈ s, d i ≠ 0)
+    (hinj : Function.Injective (fun r => (e r (t r),e r (u r))))
+    (hg : ∀ r, IntermediateField.adjoin ℚ {t r,u r} = ⊤)
+    (h : ∀ r, Centre s a a' (fun i => algebraMap ℚ (F r) (d i)) (t r) (u r))
+    (hH : 0 ≤ H) (hN : ∀ i ∈ s, ‖(a i : ℂ)‖ ≤ exp H)
+    (hp : p = D.u • b + D.v • c) (hq : q = D.w • b + D.z • c)
+    (hb : radius b ≤ B) (hc : radius c ≤ C)
+    (hpv : line p v = 0) (hqv : line q v = 1)
+    (hB : 1 ≤ B) (hC : 1 ≤ C) (hL : 1 ≤ R) (hM : M ≤ N)
+    (hlog : 2 ≤ log N) (hpos : 0 < N) (hst : 1+log (25*R) ≤ log N)
+    (hBC : (B:ℝ)*C ≤ R*M) (hfreq : H ≤ R*log N) :
+    (∑ r, (height (u r - 1) - numeratorRadical (u r - 1))) ≤
+      (40+18*(6*(16+Witt.denominatorConstant))) *
+        ((radius v:ℝ)*(wittConstant m s d R * M)/(log N)^5 +
+        4*(wittConstant m s d R * M)*(2*log N)^(7*(32^18 : ℕ)+1)) := by
+  exact D.excess_uniform e ha hd hinj hg h hH hN hp hq hb hc hpv hqv hB hC hL hM hlog
+    hpos hst hBC hfreq (fun _ => InVanishingRange)
+    (fun r => rangeTop (F r)) (fun r => affineTheorem (F r))
+
+#print axioms critical_values_on_chart
+
+end Schinzel.Critical.Chart
+
+namespace Schinzel
+
+open NumberField Real LaurentPolynomial Witt.LineAtlas WittVanishing
+universe v
+variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
+
+/-- The full rational estimate on general primitive directions. -/
+theorem rational_ramification (hn : 2 ≤ n)
+    (F : Laurent ℚ n) (hi : Irreducible F) (hr : FullRank F) : RationalRamification F :=
+  rationalRamification_of_witt (fun _ => InVanishingRange)
+    rangeTop affineTheorem hn F hi hr
+
+/-- Root-discriminant lower bound over any number field. The
+direction is primitive and need not be stable. -/
+theorem root_discriminant_lower_bound (hn : 2 ≤ n) (F : Laurent K n)
+    (hi : Irreducible F) (hr : FullRank F) :
+    ∃ C : ℝ, 0 < C ∧ Outside (fun a => coordGcd a = 1 →
+      ∀ (E : Type v) [Field E] [NumberField E] [Algebra K E] (x : Eˣ),
+        (∀ k : ℕ, 0 < k → x^k ≠ 1) → eval₂ (algebraMap K E) x (spec a F) = 0 →
+        log (radius a) - C * log (log (radius a)) ≤ log (rootDiscr E)) :=
+  root_discriminant_of_witt (fun _ => InVanishingRange)
+    rangeTop affineTheorem hn F hi hr
+
+/-- Both assertions of Theorem A in two variables, including the
+reciprocal case and nonprimitive specializations. -/
+theorem theoremA_two (K : Type*) [Field K] [NumberField K] : TheoremA K 2 :=
+  theoremA_plane_of_rational_ramification (rational_ramification le_rfl)
+
+/-- Only the geometric contact estimate on two-dimensional bases
+remains as a hypothesis for the unrestricted theorem. -/
+theorem theoremA_of_surface_contacts (hg : SurfaceBounds K n) : TheoremA K n :=
+  theoremA_of_witt_surfaces (fun _ => InVanishingRange) rangeTop affineTheorem hg
+
+#print axioms rational_ramification
+#print axioms root_discriminant_lower_bound
+#print axioms theoremA_two
+#print axioms theoremA_of_surface_contacts
+
+end Schinzel

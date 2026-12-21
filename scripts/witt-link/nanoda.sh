@@ -20,6 +20,11 @@ lake env bash -eu -c '
     Schinzel.Witt.LineAtlas.critical_loss_unconditional \
     Schinzel.Witt.LineAtlas.critical_values_isLittleO \
     Schinzel.Witt.LineAtlas.surviving_contacts_isLittleO \
+    Schinzel.Critical.Chart.critical_values_on_chart \
+    Schinzel.rational_ramification \
+    Schinzel.root_discriminant_lower_bound \
+    Schinzel.theoremA_two \
+    Schinzel.theoremA_of_surface_contacts \
     Schinzel.Witt.ArithmeticPlaces.grouped_contact_le
 ' bash "$dir" | zstd -T1 -1 >"$scratch/proofs.ndjson.zst"
 
@@ -34,4 +39,4 @@ cat >"$scratch/nanoda.json" <<'JSON'
 }
 JSON
 zstd -dc "$scratch/proofs.ndjson.zst" | "$(lean --print-prefix)/bin/nanoda_bin" "$scratch/nanoda.json"
-echo "Nanoda accepted the linked four-chart estimates."
+echo "Nanoda accepted the linked estimates and factorization theorems."

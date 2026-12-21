@@ -6,13 +6,17 @@
 
 [Manuscript (PDF)](paper/Schinzel-Theorem-A.pdf) · [LaTeX source](paper/Schinzel-Theorem-A.tex) · [Lean library](Schinzel.lean) · [Axiom audit](Audit.lean)
 
-**Status.** Lean proves the [common-zero theorem in all dimensions](#common-zeros-in-all-dimensions) over every number field. Both conclusions of Theorem A follow for nonreciprocal equations over totally real fields in every dimension, with companion results for CM fields and for the rational norm. There is no size bound on the primitive direction. The unrestricted proof of Theorem A is incomplete. The [reciprocal case on primitive stable lines](#what-remains-on-primitive-lines) remains open in this formalization, even in the plane.
+**Proof status.** The [linked Lean proof](scripts/witt-link/LinkedWitt.lean) establishes the **root-discriminant lower bound in every dimension** and **both conclusions of Theorem A in two variables over every number field**, including reciprocal equations. The unrestricted theorem in higher dimensions remains conditional on [a geometric estimate on surfaces](#the-remaining-surface-estimate).
 
-**The main degree theorem of Section 4 is proved in Lean.** [PlaneAsymptotic.lean](Schinzel/PlaneAsymptotic.lean) proves the manuscript's degree comparison, including the choice of all auxiliary parameters. It uses the discriminant lower bound as a hypothesis. [PlaneSections.lean](Schinzel/PlaneSections.lean) explains exactly what one must still prove to apply the comparison on general primitive lines.
+| Result | Lean declaration | Where it is checked |
+| --- | --- | --- |
+| Common zeros in every dimension | [`commonZeros_all`](Schinzel/CommonAllRanks.lean) | Ordinary build |
+| Nonreciprocal equations in every dimension over totally real fields, and two related criteria | [`theoremA_nonreciprocal`, `theoremA_cm_nonreciprocal`, `theoremA_normDisjoint`](Schinzel/CommonFactorization.lean) | Ordinary build |
+| Root-discriminant estimate in all ranks at least two | `root_discriminant_lower_bound` | Linked build |
+| Theorem A in the plane | `theoremA_two` | Linked build |
+| Theorem A in all dimensions, assuming `SurfaceBounds K n` | `theoremA_of_surface_contacts` | Linked build |
 
-**The current reduction** is [theoremA_of_ramification_geometric](Schinzel/CommonRamification.lean). The [two remaining inputs](#the-remaining-inputs-in-all-ranks) are the root-discriminant estimate for rational equations in ranks at least two and effective toric Bertini over the algebraic closure in ranks at least three. The simultaneous choice of the cyclic covers, passage to the primitive part, test-line detection and induction through intermediate tori are proved in Lean.
-
-**The four-chart application of Witt vanishing is checked.** The [linked proof](scripts/witt-link/README.md) replays the needed declarations from the public ABC proof export. The main library and the linked proof have separate verification commands.
+All declaration names in the table are in the namespace `Schinzel`. [Descent.lean](Schinzel/Descent.lean) defines `TheoremA` and `Conclusion`. The distinction between the two builds matters. The ordinary build and the GitHub badge check the reduction from the two upstream Witt statements. The [separate verification command](scripts/witt-link/README.md) replays their proofs from the public ABC export and checks the resulting theorems. The surface estimate is still required after that step.
 
 ## The question
 
@@ -98,9 +102,11 @@ Let $J$ be irreducible of full affine rank at least two and $J\nmid R$. [Separat
 3. If $J_a^\circ$ divided $R_a$, then every zero of $J_a$ on the torus would lie on $(HR)_a$. [SparseRadical.lean](Schinzel/SparseRadical.lean) bounds multiplicities by the number of terms minus one. Thus $J_a$ would divide the specialization of a fixed power of $HR$, contradicting the dimension bound and the lower bound on the width of $J_a$.
 4. [CoreWidth.lean](Schinzel/CoreWidth.lean) also gives a quantitative bound for the degree lost to torsion. For large $N$ and `NoShortRelation N a`, this loss is at most $C_J\lVert a\rVert_\infty/N$.
 
-This argument only needs to exclude divisibility by an entire nontorsion part. The stronger common-zero assertion is proved below through dimension three and in a restricted range in every dimension.
+This argument only needs to exclude divisibility by an entire nontorsion part. The stronger common-zero assertion is proved below in every dimension.
 
 ### The plane case
+
+The linked proof of `theoremA_two` covers every irreducible nontorsion plane equation. The three arguments below are independent proofs for particular classes, using only the ordinary build.
 
 Over any field, [PlaneElimination.lean](Schinzel/PlaneElimination.lean) constructs two nonzero one-variable eliminants by Laurent Bézout identities. For each pair of roots of the eliminants, all directions realizing that pair at a point of infinite order are proportional. [PlaneRelations.lean](Schinzel/PlaneRelations.lean) and [Plane.lean](Schinzel/Plane.lean) deduce the common-zero theorem in dimension two.
 
@@ -204,9 +210,9 @@ Take $Q$ absolutely irreducible with saturated support over the field $K$ genera
 
 For saturated rational equations on primitive lines, [CyclotomicTransfer.lean](Schinzel/CyclotomicTransfer.lean) needs only the rational theorem to pass to a field generated by a root of unity $\zeta$. The translation $X_i\mapsto\zeta^{a_i}X_i$ gives only finitely many equations. Their coefficient ratios generate the required field, and the specialization changes by $T\mapsto\zeta T$. More generally it suffices that the projected differences have gcd coprime to the order of $\zeta$.
 
-The rational theorem and the general assertion about new constants remain unproved here.
+The higher-dimensional rational theorem and the general assertion about new constants remain unproved here.
 
-### What remains on primitive lines
+### Reductions to primitive lines
 
 [PrimitiveFactorization.lean](Schinzel/PrimitiveFactorization.lean) proves the following equivalence for each number field and each fixed ambient dimension.
 
@@ -215,13 +221,13 @@ theorem theoremA_iff_primitive_ranks :
     TheoremA K n ↔ ∀ r : ℕ, 2 ≤ r → r ≤ n → PrimitiveLines K r
 ```
 
-The remaining statement asks for irreducibility of $J_a^\circ$ for every full-rank irreducible $J$, on sufficiently general stable lines with $\gcd(a_i)=1$. [PrimitiveLines.lean](Schinzel/PrimitiveLines.lean) absorbs each fixed scale into the original equation. The uniform bound above leaves just finitely many scales to test, including the exceptional quartic case.
+The equivalent statement asks for irreducibility of $J_a^\circ$ for every full-rank irreducible $J$, on sufficiently general stable lines with $\gcd(a_i)=1$. [PrimitiveLines.lean](Schinzel/PrimitiveLines.lean) absorbs each fixed scale into the original equation. The uniform bound above leaves just finitely many scales to test, including the exceptional quartic case.
 
 [PrimitiveFactorization.lean](Schinzel/PrimitiveFactorization.lean) also proves a second formulation. In the **first** assertion of Theorem A, restrict to primitive directions and allow a different nonsingular matrix for each direction, with no bound on its determinant. Keeping the other hypotheses and the full induced factorization, this is already equivalent to both assertions of Theorem A. The result is `theoremA_iff_primitive_factorization`. The descent uses [StableExtend.lean](Schinzel/StableExtend.lean) and [PrimitiveLift.lean](Schinzel/PrimitiveLift.lean). Adding an unused variable preserves stability, and adjoining a suitable coordinate makes an arbitrary nonzero direction primitive while avoiding the exceptional hyperplanes.
 
 Over a totally real field [PrimitiveReciprocal.lean](Schinzel/PrimitiveReciprocal.lean) proves that it suffices to exclude reciprocal irreducible divisors of degree at most half the core degree. If $J$ is nonreciprocal, [ReciprocalDegree.lean](Schinzel/ReciprocalDegree.lean) shows that a single nonreciprocal irreducible factor accounts for an arbitrarily large proportion of the core degree. This still leaves the possibility of a small reciprocal divisor in higher dimension.
 
-For the **plane over a totally real field**, [TraceLine.lean](Schinzel/TraceLine.lean) proves `theoremA_plane_iff_trace`. Only reciprocal full-rank irreducibles on primitive stable lines remain. On these lines, outside finitely many hyperplanes, the core is associated to $g(T+T^{-1})$, and it is irreducible exactly when $g$ is irreducible over $K$. To see why the substitution creates no extra splitting, a factorization would give a reciprocal factor by the partial reversal argument. After centring, that factor is itself a polynomial in $T+T^{-1}$. A Bézout identity in the trace variable now rules out a proper factor when $g$ is irreducible. Proving irreducibility of these trace polynomials in general remains open in the formalization.
+For the **plane over a totally real field**, [TraceLine.lean](Schinzel/TraceLine.lean) proves `theoremA_plane_iff_trace`. Only reciprocal full-rank irreducibles on primitive stable lines remain. On these lines, outside finitely many hyperplanes, the core is associated to $g(T+T^{-1})$, and it is irreducible exactly when $g$ is irreducible over $K$. To see why the substitution creates no extra splitting, a factorization would give a reciprocal factor by the partial reversal argument. After centring, that factor is itself a polynomial in $T+T^{-1}$. A Bézout identity in the trace variable now rules out a proper factor when $g$ is irreducible. The forward implication of `theoremA_plane_iff_trace` now gives the trace criterion from the linked plane theorem.
 
 For CM fields the residual plane test concerns primitive directions of conjugate-reciprocal equations. For arbitrary number fields [PrimitiveReciprocal.lean](Schinzel/PrimitiveReciprocal.lean) restricts the plane test to equations failing at least one norm separation condition.
 
@@ -279,11 +285,11 @@ $$d\log\operatorname{rd}(E)=\log|\operatorname{Disc}(E)|\le D_{\mathbb Q}(H).$$
 
 The primitive integral representative $P$ of $H$ need not be monic. Evaluate $1$ and the upper truncations of $P$ at $x$. The equation $P(x)=0$ gives a second expression in powers of $x^{-1}$, which yields [integrality](Schinzel/RelativeIntegral.lean). The [trace discriminant](Schinzel/RelativeTrace.lean) of this family equals the polynomial discriminant. Comparison with an integral basis gives $\operatorname{disc}(P)=m^2\operatorname{Disc}(E)$ with $m$ a nonzero integer. [RelativeRational.lean](Schinzel/RelativeRational.lean) includes the change of normalization from $P$ to $H$.
 
-This leaves a specific arithmetic estimate. For each such $J$ over $\mathbb Q$, suppose there is a constant $C_J>0$ such that on sufficiently general primitive stable lines, every root $x$ of $J_a$ of infinite multiplicative order satisfies
+The arithmetic estimate used here is as follows. For each such $J$ over $\mathbb Q$, suppose there is a constant $C_J>0$ such that on sufficiently general primitive stable lines, every root $x$ of $J_a$ of infinite multiplicative order satisfies
 
 $$\log\operatorname{rd}(\mathbb Q(x))\ge \log N-C_J\log\log N.$$
 
-[BinaryRamification.lean](Schinzel/BinaryRamification.lean) proves that this estimate implies both assertions of Theorem A in the rational plane. The estimate itself remains open in this formalization.
+[BinaryRamification.lean](Schinzel/BinaryRamification.lean) proves that this estimate implies both assertions of Theorem A in the rational plane. The linked proof below supplies this estimate, even without the stability assumption.
 
 ```lean
 theorem theoremA_rational_plane_of_ramification
@@ -291,25 +297,37 @@ theorem theoremA_rational_plane_of_ramification
     TheoremA ℚ 2
 ```
 
-### The remaining inputs in all ranks
+### The root-discriminant estimate in every dimension
 
-[CommonRamification.lean](Schinzel/CommonRamification.lean) proves the following **conditional** form of both assertions, including the prescribed isogeny lattice. The exponent $A$ may depend on $n$ and $K$.
+The linked theorem `root_discriminant_lower_bound` has the following form. Fix a number field $K$ and a full-rank irreducible Laurent polynomial $F$ over $K$ in $n\ge2$ variables. Outside finitely many proper rational hyperplanes, let $a$ be primitive and $N=\lVert a\rVert_\infty$. If $E/K$ is a number field extension and $x\in E^\times$ is a nontorsion zero of $F_a$, then
+
+$$\log\operatorname{rd}(E)\ge\log N-C_F\log\log N.$$
+
+The same constant works for every $E$ and $x$. Stability of the line is unnecessary. In [RamificationComplete.lean](Schinzel/RamificationComplete.lean), the proof first treats rational coefficients. [LineNorm.lean](Schinzel/LineNorm.lean) selects an irreducible rational equation divisible by $F$ after extension of scalars, even when the coefficient norm is a power. [RootTower.lean](Schinzel/RootTower.lean) then passes from the root field to $E$.
+
+For the rational equation clear denominators and apply the product formula to the Euler derivative at the root. [FiniteContactDifferent.lean](Schinzel/FiniteContactDifferent.lean) bounds the simple contacts by the logarithm of the absolute field discriminant. The task is to bound all further losses by $O([L:\mathbb Q]\log\log N)$ in the root field $L$. The same estimate for critical values enters at both the archimedean and the finite places.
+
+* [PencilMinor.lean](Schinzel/PencilMinor.lean) uses one nonzero minor of maximal rank. At a repeated parameter the independent evaluation functionals force a rank drop, so the minor counts the entire fibre with the needed multiplicity. [PencilHeight.lean](Schinzel/PencilHeight.lean) bounds the heights. [RamHeightTests.lean](Schinzel/RamHeightTests.lean) combines the bounds on the points and their fields with the four-chart Witt estimate.
+* [ArchComplete.lean](Schinzel/ArchComplete.lean) sums over the retained charts and conjugates. At finite places [FiniteContactConclusion.lean](Schinzel/FiniteContactConclusion.lean) separates the simple contacts and the height terms from the costs assigned to critical points. [FiniteContactOrbit.lean](Schinzel/FiniteContactOrbit.lean) accounts for conjugates, and [IntermediateCostConclusion.lean](Schinzel/IntermediateCostConclusion.lean) gives the uniform estimate.
+* [CriticalConclusion.lean](Schinzel/CriticalConclusion.lean) combines the two inequalities. [LinkedWitt.lean](scripts/witt-link/LinkedWitt.lean) instantiates the common vanishing input and deduces `theoremA_two`. This last theorem has conclusion `TheoremA K 2` for an arbitrary number field $K$. Primitivity and the full-rank hypothesis belong to the intermediate argument.
+
+### The remaining surface estimate
+
+[SurfaceBounds](Schinzel/ToricCriterion.lean) is vacuous for $n\le2$. For $n\ge3$ it asks for [SurfaceContact](Schinzel/ToricClosedContacts.lean) over $\overline K$ and the next $n-2$ fields obtained by adjoining one transcendental variable at a time. Here is the precise two-dimensional question over any one of these fields $k$.
+
+Take a monic $q\in k[X^{\pm1},Y^{\pm1}][Z]$ of degree $d\ge2$ in $Z$. Write $\Delta=\operatorname{Res}_Z(q,q_Z)$ and suppose its support is totally ordered coordinatewise. Fix an integer $B>0$ with $\Delta(T,T^B)\ne0$. Assume $q(X^j,Y^j,Z)$ is irreducible over $k(X,Y)$ for $1\le j\le d$, whereas $q(T,T^B,Z)$ is reducible over $k(T)$.
+
+The required conclusion is that for some $1\le j\le d$, putting $\Delta_j=\Delta(X^j,Y^j)$, **every** Laurent polynomial $A$ with $A\mid\Delta_j$ and $\Delta_j\mid A^m$ for some $m$ admits a polynomial $f\in k[T]$ such that
+
+$$f(0)\ne0,\qquad f\mid\Delta_j(T,T^B),\qquad B\le128d^5\deg f,$$
+
+and every geometric root of $f$ is a multiple zero of $A(T,T^B)$. The divisibility is in the Laurent ring. The multiplicities used in the degree of $f$ come from $\Delta_j$, even when $A$ is reduced.
+
+[ToricSurfaceBound.lean](Schinzel/ToricSurfaceBound.lean) compares this lower bound with the upper bound for contacts on lines without short relations. [ToricRestriction.lean](Schinzel/ToricRestriction.lean) and [ToricTower.lean](Schinzel/ToricTower.lean) carry out the induction over rational function fields. The resulting linked implication is
 
 ```lean
-theorem theoremA_of_ramification_geometric
-    (ha : ∀ r : ℕ, 2 ≤ r → r ≤ n →
-      ∀ R : Laurent ℚ r, Irreducible R → FullRank R → RationalRamification R)
-    (hb : GeometricToricBertini (AlgebraicClosure K) n A) :
-    TheoremA K n
+theorem theoremA_of_surface_contacts (hg : SurfaceBounds K n) : TheoremA K n
 ```
-
-**Arithmetic, starting in rank two.** For each full-rank irreducible $R$ over $\mathbb Q$ and sufficiently general primitive directions $a$, one needs
-
-$$\log\operatorname{rd}(\mathbb Q(x))\ge\log N-C_R\log\log N,\qquad N=\lVert a\rVert_\infty,$$
-
-for all nontorsion roots $x$ of $R_a$. Here the directions need not be stable. This is the root-discriminant conclusion of Section 3, with the sup norm in place of the Euclidean norm. [RationalRamification.lean](Schinzel/RationalRamification.lean) shows why this one statement over $\mathbb Q$ would suffice over any number field. For an irreducible $J$ over $K$, [LineNorm.lean](Schinzel/LineNorm.lean) chooses an irreducible rational factor of the coefficient norm whose scalar extension is divisible by $J$. The norm can have repeated factors. A zero of $J_a$ is a zero of this rational equation on the same line, and [RootTower.lean](Schinzel/RootTower.lean) proves that adjoining $K$ can only increase the root discriminant.
-
-[RamSimpleProduct.lean](Schinzel/RamSimpleProduct.lean) proves the global implication by applying the product formula to the Euler derivative at the root. The simple contacts contribute at most the logarithm of the absolute field discriminant, by [FiniteContactDifferent.lean](Schinzel/FiniteContactDifferent.lean). The two other contributions must be bounded together by $O([L:\mathbb Q]\log\log N)$ in the root field $L$. The precise losses are given in [RamSimpleBudget.lean](Schinzel/RamSimpleBudget.lean). Bounds on individual contacts or on prescribed families alone do not prove this estimate.
 
 **Geometry, starting in rank three.** [ToricAbsolute.lean](Schinzel/ToricAbsolute.lean) isolates a purely geometric question. Over the algebraic closure suppose $F$ has full rank, width bounded by $D\ge2$ and remains irreducible under every nonsingular monomial substitution. For $0<\lVert d\rVert_\infty\le D$ and $r$ having no nonzero integral relation of sup norm at most $D^A$, one needs irreducibility of $F(x^r Z^d)$ in the Laurent variable $Z$ over the rational function field in $x$. The exponent must work uniformly in the coefficients. The proof of `GeometricToricBertini.descend` passes from this assertion to the arithmetic statement in [ToricBertini.lean](Schinzel/ToricBertini.lean) via the second Smith cover, separation of geometric components and descent. [ToricBinary.lean](Schinzel/ToricBinary.lean) handles rank two unconditionally.
 
@@ -349,7 +367,7 @@ Here is a global proof of the comparison in Section 4.1. Choose an integral mult
 
   The geometry of numbers, trace duality and selected Witt definitions use material from [lsernau/abc-lean](https://github.com/lsernau/abc-lean/tree/6b1a33c1a32933e35fb9584b09ac00f74f4eea16). The source headers identify the changes. See the upstream [license](third_party/abc-lean/LICENSE), [notice](third_party/abc-lean/NOTICE) and [attribution](third_party/abc-lean/ATTRIBUTION.md).
 
-* **Section 3.** [WittCriticalValues.lean](Schinzel/WittCriticalValues.lean) applies the estimate to a monomial at each critical point and sums the losses. The points may have different fields of definition. [WittAsymptotic.lean](Schinzel/WittAsymptotic.lean) bounds the total by $O(d/(\log N)^2)$ for boundedly many families satisfying the point count, degree, height and root-discriminant bounds. In the linked build, `critical_values_isLittleO` supplies the resulting $o(d)$ estimate without either upstream hypothesis. `surviving_contacts_isLittleO` extends this to surviving contacts under the hypotheses detailed in the [linked proof guide](scripts/witt-link/README.md). Constructing and bounding the required families in full generality is part of the remaining arithmetic work.
+* **Section 3.** [WittCriticalValues.lean](Schinzel/WittCriticalValues.lean) applies the estimate to a monomial at each critical point and sums the losses. The points may have different fields of definition. [WittAsymptotic.lean](Schinzel/WittAsymptotic.lean) bounds the total by $O(d/(\log N)^2)$ for boundedly many families satisfying the point count, degree, height and root-discriminant bounds. In the linked build, `critical_values_isLittleO` supplies the resulting $o(d)$ estimate without either upstream hypothesis. `surviving_contacts_isLittleO` extends this to surviving contacts under the hypotheses detailed in the [linked proof guide](scripts/witt-link/README.md). The [proof of the root-discriminant bound](#the-root-discriminant-estimate-in-every-dimension) constructs the required families.
 
 ### Discriminants and the cyclic evaluation matrices
 
@@ -373,7 +391,7 @@ Here is a global proof of the comparison in Section 4.1. Choose an integral mult
 * **Section 4.7.** [GridConvolutionPhase.lean](Schinzel/GridConvolutionPhase.lean) corrects the fractional shift using a finite de la Vallée Poussin multiplier. Its operator norm is at most two and its support lies within radius $3P$ of zero. Summing the error over a period avoids a pointwise approximation assumption at the cut. [GridWeighted.lean](Schinzel/GridWeighted.lean) compares the input and output weights by integrating their level sets.
 
   [GridRoundedSheets.lean](Schinzel/GridRoundedSheets.lean) proves both frequency estimates, including the window across zero. [GridSheetConclusion.lean](Schinzel/GridSheetConclusion.lean) gives the asymptotic degree estimate and a finite criterion excluding a factor of half the total degree or less. [PlaneDiscriminant.lean](Schinzel/PlaneDiscriminant.lean) combines these estimates for the actual divisor. [PlaneSmallErrors.lean](Schinzel/PlaneSmallErrors.lean) controls the errors by the loss in the discriminant. [PlaneAsymptotic.lean](Schinzel/PlaneAsymptotic.lean) uses the order cutoff from [IndexedOrder.lean](Schinzel/IndexedOrder.lean) to obtain the asymptotic theorem above.
-* **Remaining estimates.** The two precise inputs are [given above](#the-remaining-inputs-in-all-ranks). The arithmetic one can also be replaced by the archimedean and finite bounds in `theoremA_of_critical_bounds_geometric`.
+* **Higher dimensions.** The [surface estimate](#the-remaining-surface-estimate) is the outstanding hypothesis in the linked theorem.
 
 ## Reproduce the checks
 

@@ -41,7 +41,7 @@ private theorem map_eval_rat {L E : Type*} [Field L] [NumberField L] [Field E] [
     rw [eval₂_C_mul_T, eval₂_C_mul_T, map_mul, ← h, ← map_zpow]
     simp
 
-private theorem ramification_over_extension {P : LaurentPolynomial ℚ} {u : ℝ}
+theorem ramification_over_extension {P : LaurentPolynomial ℚ} {u : ℝ}
     (h : ∀ (L : Type) [Field L] [NumberField L] (pb : PowerBasis ℚ L) (x : Lˣ),
       (x : L) = pb.gen → (∀ k : ℕ, 0 < k → x^k ≠ 1) →
       eval₂ (algebraMap ℚ L) x P = 0 → u ≤ log (rootDiscr L))

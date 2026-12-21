@@ -346,6 +346,43 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.theoremA_of_ramification_geometric
 #print axioms Schinzel.theoremA_of_critical_bounds_geometric
 
+#print axioms Schinzel.Pencil.exists_minor
+#print axioms Schinzel.sum_pointHeight_le_pencil
+#print axioms Schinzel.Critical.Pencil.exists_weight
+#print axioms Schinzel.Critical.Chart.total_height
+#print axioms Schinzel.Critical.Chart.residue_sum
+#print axioms Schinzel.Critical.Chart.critical_height
+#print axioms Schinzel.Critical.Chart.excess
+#print axioms Schinzel.MonicLineBertini.descend
+#print axioms Schinzel.reduced_dual_basis
+#print axioms Schinzel.exists_order_cone
+#print axioms Schinzel.Arch.construct_frame
+#print axioms Schinzel.FiniteContact.finite_regular
+#print axioms Schinzel.FiniteContact.rationalRamification_of_costs
+
+#print axioms Schinzel.Critical.Chart.excess_uniform
+#print axioms Schinzel.Arch.OmissionCost.archimedeanLoss
+#print axioms Schinzel.Toric.toric_bound_of_surfaces
+#print axioms Schinzel.IntegralCriticalBounds.ramification
+#print axioms Schinzel.theoremA_of_integral_costs_monic
+#print axioms Schinzel.theoremA_of_integral_costs_surfaces
+
+#print axioms Schinzel.Critical.Chart.orbits
+#print axioms Schinzel.Toric.SurfaceTower.monic
+#print axioms Schinzel.Toric.restriction_step
+#print axioms Schinzel.theoremA_of_integral_costs_surface_tower
+#print axioms Schinzel.Arch.archimedeanLoss_of_witt
+#print axioms Schinzel.theoremA_of_witt_finite_surfaces
+
+#print axioms Schinzel.FiniteContact.orbit_sum
+#print axioms Schinzel.FiniteContact.indexedDescent
+#print axioms Schinzel.FiniteContact.uniformCosts_of_witt
+#print axioms Schinzel.integralFiniteBounds_of_witt
+#print axioms Schinzel.rationalRamification_of_witt
+#print axioms Schinzel.root_discriminant_of_witt
+#print axioms Schinzel.theoremA_plane_of_witt
+#print axioms Schinzel.theoremA_of_witt_surfaces
+
 open Lean in
 run_cmd do
   let env ← getEnv

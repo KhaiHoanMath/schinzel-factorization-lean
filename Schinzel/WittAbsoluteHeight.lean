@@ -88,7 +88,8 @@ private theorem integral_map {x : ι → 𝓞 K} (hx : x ≠ 0) :
   unfold g
   rw [Ideal.absNorm_algebraMap, ← IsFractionRing.finrank_eq (𝓞 K) K (𝓞 L) L, Nat.cast_pow]
 
-private theorem height_map (x : ι → K) :
+/-- The normalized projective height is unchanged by a field extension. -/
+theorem height_map (x : ι → K) :
     logHeight (fun i ↦ algebraMap K L (x i)) / finrank ℚ L = logHeight x / finrank ℚ K := by
   obtain rfl | hx := eq_or_ne x 0
   · simp

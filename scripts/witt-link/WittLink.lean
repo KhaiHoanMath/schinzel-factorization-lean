@@ -19,7 +19,7 @@ private def roots : List Name := [
 ]
 
 private def baseEnv : IO Environment :=
-  importModules #[{module := `Schinzel.WittCriticalValues}] {}
+  importModules #[{module := `Schinzel}] {}
 
 /-- The names determine which dependencies need to be read from the export.
 Compatibility of already present constants is tested by the kernel in replay. -/
@@ -61,6 +61,11 @@ private def audit : IO Unit := do
     `Schinzel.Witt.LineAtlas.critical_loss_unconditional,
     `Schinzel.Witt.LineAtlas.critical_values_isLittleO,
     `Schinzel.Witt.LineAtlas.surviving_contacts_isLittleO,
+    `Schinzel.Critical.Chart.critical_values_on_chart,
+    `Schinzel.rational_ramification,
+    `Schinzel.root_discriminant_lower_bound,
+    `Schinzel.theoremA_two,
+    `Schinzel.theoremA_of_surface_contacts,
     `Schinzel.Witt.ArithmeticPlaces.grouped_contact_le
   ]
   let mut seen : NameSet := {}
