@@ -21,6 +21,12 @@ import Lean.Util.CollectAxioms
 #print axioms Schinzel.Smith.Diagonal.second_independent
 #print axioms Schinzel.fullRank_reduction
 
+#print axioms Schinzel.geometric_concentration
+#print axioms Schinzel.countComparison_second
+#print axioms Schinzel.theoremA_of_lines
+#print axioms Schinzel.theoremA_plane_of_line
+#print axioms Schinzel.Witt.avoiding_denominator
+
 open Lean in
 run_cmd do
   let env ← getEnv

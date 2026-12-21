@@ -175,7 +175,8 @@ theorem quartic_iff_of_quadratic (h2 : Irreducible (X ^ 2 - C α)) :
     obtain ⟨x, hx⟩ := exceptional_of_square h2 b hb
     exact h x hx
 
-/-- The classical power criterion for binomials. -/
+/-- The classical power criterion for binomials (Lang, *Algebra*,
+Chapter VI, Theorem 9.1). -/
 theorem binomial_power_criterion (hg : 0 < g) :
     Irreducible (X ^ g - C α) ↔
       (∀ p : ℕ, p.Prime → p ∣ g → ∀ x : K, x ^ p ≠ α) ∧
@@ -191,5 +192,29 @@ theorem binomial_power_criterion (hg : 0 < g) :
     have h : ∀ p : ℕ, p.Prime → p ∣ g → Irreducible (X ^ p - C α) :=
       fun p h h' ↦ irreducible_X_pow_sub_C_of_prime h (hp p h h')
     exact ⟨h, fun hd ↦ (quartic_iff_of_quadratic (hq h hd)).mpr (h4 hd)⟩
+
+/-- The dichotomy used when removing the common divisor of the
+specialization vector in §7. -/
+theorem binomial_obstruction (hg : 0 < g) (h : ¬ Irreducible (X ^ g - C α)) :
+    (4 ∣ g ∧ ∃ z : K, α = -4 * z ^ 4) ∨
+    ∃ p : ℕ, p.Prime ∧ p ∣ g ∧ ∃ b : K, α = b ^ p := by
+  rw [binomial_power_criterion hg] at h
+  by_cases hp : ∀ p : ℕ, p.Prime → p ∣ g → ∀ x : K, x ^ p ≠ α
+  · have h4 := fun h' ↦ h ⟨hp, h'⟩
+    change ¬ (4 ∣ g → ∀ x : K, -4 * x ^ 4 ≠ α) at h4
+    push Not at h4
+    obtain ⟨hd, x, hx⟩ := h4
+    exact Or.inl ⟨hd, x, hx.symm⟩
+  · push Not at hp
+    obtain ⟨p, hprime, hd, x, hx⟩ := hp
+    exact Or.inr ⟨p, hprime, hd, x, hx.symm⟩
+
+/-- The explicit quartic factorization in the exceptional case. -/
+theorem exceptional_quartic_factorization {z : K} (h : α = -4 * z ^ 4) :
+    X ^ 4 - C α =
+      (X ^ 2 + 2 * C z * X + 2 * C z ^ 2) *
+      (X ^ 2 - 2 * C z * X + 2 * C z ^ 2) := by
+  rw [h, map_mul, map_neg, map_ofNat, map_pow]
+  ring
 
 end Schinzel

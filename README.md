@@ -32,38 +32,39 @@ In [Specialization.lean](Schinzel/Specialization.lean), `Induces F a U b l` uses
 
 ## Higher rank
 
-[Descent.lean](Schinzel/Descent.lean) defines `Schinzel.TheoremA K n`, including both assertions of the manuscript. The main conditional theorem is
+[Descent.lean](Schinzel/Descent.lean) defines `Schinzel.TheoremA K n`, including both assertions of the manuscript. [Isogeny.lean](Schinzel/Isogeny.lean) proves
 
 ```lean
-theorem theoremA_of_inputs [NumberField K]
-    (H : ∀ r : ℕ, 2 ≤ r → r ≤ n → Inputs K r) : TheoremA K n
+theorem theoremA_of_lines [NumberField K]
+    (hz : ∀ r : ℕ, 3 ≤ r → r ≤ n → CommonZeros K r)
+    (hl : ∀ r : ℕ, 2 ≤ r → r ≤ n → LineTheorem K r) : TheoremA K n
 ```
 
-Here `K` is a field and `n` is the number of variables. The proof reduces the general case to full affine rank. The three fields of `Inputs` record precisely the remaining assumptions of this reduction.
+The proof reduces the general case to full affine rank. The hypotheses concern common nontorsion zeros and the irreducibility of the nontorsion part on general lines along which the equation stays irreducible under all compatible isogenies.
 
-In [TheoremA.lean](Schinzel/TheoremA.lean), `fullRank_reduction` proves the prescribed-lattice conclusion for an irreducible full-rank equation in dimension $n\ge 2$ from three hypotheses.
+### The second Smith invariant
 
-| Input | What remains to prove in general |
-| --- | --- |
-| `ComponentDescription F` | Construct normalized geometric factors on a common power cover and identify the two ground-field factor maps by deck orbits and conjugation. |
-| `CommonZeros K n` | In dimensions at least three, exclude common nontorsion zeros of nonassociate irreducibles outside finitely many exceptional hyperplanes. |
-| `LineTheorem K n` | Prove irreducibility after removing torsion on sufficiently general lines along which the equation stays irreducible on every compatible isogeny. |
+The comparison `countComparison_second` is unconditional over every field of characteristic zero. It bypasses the component description in the earlier reduction [TheoremA.lean](Schinzel/TheoremA.lean). Here is the argument.
+
+1. Over an algebraic closure, normalize the irreducible factors of $F(X^m)$ by translating the least exponent to zero and making its coefficient one. [SupportClasses.lean](Schinzel/SupportClasses.lean) groups them by support. Each group is invariant under both the deck transformations and Galois conjugation. Its product therefore descends to a divisor of $F$ over the ground field. Irreducibility forces a single group.
+2. All these factors have the same stabilizer under the deck group. [OrbitIndex.lean](Schinzel/OrbitIndex.lean) and [DeckIndex.lean](Schinzel/DeckIndex.lean) relate its index to the factor count, including multiplicities. The Smith calculation bounds the exponent of the quotient.
+3. Consequently, for any divisor on the cover and any two exponents $v,w$ in its support, $m$ divides every coordinate of $d_2(v-w)$. [SupportDescent.lean](Schinzel/SupportDescent.lean) uses this congruence to descend factors and compare the two factor counts.
 
 [Smith.lean](Schinzel/Smith.lean) and [SmithBasis.lean](Schinzel/SmithBasis.lean) derive the exponent bound from the power-cover data. For a diagonalization with positive entries $a_i$, the modulus is
 
 $$e=\gcd_{i<j}\operatorname{lcm}(a_i,a_j).$$
 
-Lean proves that this value is independent of the diagonalization and equals $d_2$ in divisibility order. The proof of `countComparison_of_components` passes from equality of deck orbits to a comparison of factor counts over the ground field.
+Lean proves that this value is independent of the diagonalization and equals $d_2$ in divisibility order. The earlier `countComparison_of_components` remains available as a separate implication.
 
 [Reduced.lean](Schinzel/Reduced.lean) proves squarefreeness under nonsingular pullback in characteristic zero. [FullRank.lean](Schinzel/FullRank.lean) proves that nonunit divisors inherit full affine rank. [FactorCount.lean](Schinzel/FactorCount.lean) proves stability along the chosen line. [Lattice.lean](Schinzel/Lattice.lean) and [Specialization.lean](Schinzel/Specialization.lean) make the choice of isogenies finite and combine the exceptional sets for the individual factors.
 
 ### The plane case
 
-The common-zero assertion in dimension two is unconditional over any field. [TowerLocalization.lean](Schinzel/TowerLocalization.lean) and [PlaneElimination.lean](Schinzel/PlaneElimination.lean) produce a Laurent Bézout identity with a nonzero one-variable eliminant. Interchanging the coordinates gives a second such identity. For each pair of roots of the two eliminants, all directions realizing this pair at a point of infinite order are proportional. [PlaneRelations.lean](Schinzel/PlaneRelations.lean) and [Plane.lean](Schinzel/Plane.lean) turn this into a finite exceptional set. Accordingly, `theoremA_plane_of_inputs` requires only the component description and the stable-line assertion.
+The common-zero assertion in dimension two is unconditional over any field. [TowerLocalization.lean](Schinzel/TowerLocalization.lean) and [PlaneElimination.lean](Schinzel/PlaneElimination.lean) produce a Laurent Bézout identity with a nonzero one-variable eliminant. Interchanging the coordinates gives a second such identity. For each pair of roots of the two eliminants, all directions realizing this pair at a point of infinite order are proportional. [PlaneRelations.lean](Schinzel/PlaneRelations.lean) and [Plane.lean](Schinzel/Plane.lean) turn this into a finite exceptional set. Accordingly, `theoremA_plane_of_line` requires only the stable-line assertion.
 
 ### From estimates on covers to factorization
 
-[FromCovers.lean](Schinzel/FromCovers.lean) gives a second route, `theoremA_of_covers`. This theorem replaces the line assertion with explicit sufficient estimates.
+[FromCovers.lean](Schinzel/FromCovers.lean) gives a second route, used in `theoremA_of_cover_estimates`. This theorem replaces the line assertion with explicit sufficient estimates.
 
 1. [CoverCriterion.lean](Schinzel/CoverCriterion.lean) shows that the cover estimates force every irreducible factor to have more than half the total degree. This rules out both distinct factors and repeated factors.
 2. [Capelli.lean](Schinzel/Capelli.lean), [Binomial.lean](Schinzel/Binomial.lean) and [PowerTest.lean](Schinzel/PowerTest.lean) prove the prime and quartic tests for the substitution $T\mapsto T^g$. The proof includes the exceptional case $-4z^4$.
@@ -71,9 +72,9 @@ The common-zero assertion in dimension two is unconditional over any field. [Tow
 
 ## Arithmetic and analytic parts of the proof
 
-* **Section 2.** [WittCoordinates.lean](Schinzel/WittCoordinates.lean) proves the two-step obstruction for actual length-two Witt vectors. [WittNonzero.lean](Schinzel/WittNonzero.lean) uses a determinant of successive derivatives for the elimination step. [WittLocal.lean](Schinzel/WittLocal.lean) and [WittHeight.lean](Schinzel/WittHeight.lean) give local estimates and the numerical height deduction. [WittTransfer.lean](Schinzel/WittTransfer.lean) connects the six coordinates of the Witt point to the obstruction. [WittApproximation.lean](Schinzel/WittApproximation.lean) derives the asymmetric bound with exponent $32^{18}$ for the weighted data in [WittPlaces.lean](Schinzel/WittPlaces.lean). Instantiating the places of a number field, constructing the auxiliary number with the stated approximation properties and deriving the vanishing input remain open here. The manuscript cites [the Witt-vanishing development at its specified revision](https://github.com/lsernau/abc-lean/tree/6b1a33c1a32933e35fb9584b09ac00f74f4eea16/src/New/WittVanishing). This project does not import that development.
+* **Section 2.** [WittCoordinates.lean](Schinzel/WittCoordinates.lean) proves the two-step obstruction for actual length-two Witt vectors. [WittNonzero.lean](Schinzel/WittNonzero.lean) uses a determinant of successive derivatives for the elimination step. [WittLocal.lean](Schinzel/WittLocal.lean) and [WittHeight.lean](Schinzel/WittHeight.lean) give local estimates and the numerical height deduction. [WittTransfer.lean](Schinzel/WittTransfer.lean) connects the six coordinates of the Witt point to the obstruction. [WittApproximation.lean](Schinzel/WittApproximation.lean) derives the asymmetric bound with exponent $32^{18}$ for the weighted data in [WittPlaces.lean](Schinzel/WittPlaces.lean). [WittArithmetic.lean](Schinzel/WittArithmetic.lean) proves an exact order statement for ideal cosets and constructs a small prime-power denominator avoiding a prescribed integer. Instantiating the places of a number field, constructing the auxiliary number with the stated approximation properties and deriving the vanishing input remain open here. The manuscript cites [the Witt-vanishing development at its specified revision](https://github.com/lsernau/abc-lean/tree/6b1a33c1a32933e35fb9584b09ac00f74f4eea16/src/New/WittVanishing). This project does not import that development.
 * **Section 4.** [Grid.lean](Schinzel/Grid.lean), [GridHarmonic.lean](Schinzel/GridHarmonic.lean), [GridEnergy.lean](Schinzel/GridEnergy.lean) and [GridCover.lean](Schinzel/GridCover.lean) prove weighted Parseval, harmonic estimates, logarithmic energy identities and the deduction of the degree bound from cover estimates. Constructing the completed sheets, proving the discriminant comparison and deriving the sampling and convolution estimates remain open.
-* **Sections 3, 5–7.** The ramification estimates, effective toric Bertini argument, geometric choice of a plane section and higher-rank line induction are not yet formalized. The verified estimates above are separate results. They do not supply all three hypotheses of `fullRank_reduction`.
+* **Sections 3, 5–7.** The ramification estimates, effective toric Bertini argument, geometric choice of a plane section and higher-rank line induction are not yet formalized. The verified estimates above are separate results. The general stable-line assertion remains open in this development.
 
 ## Reproduce the checks
 
